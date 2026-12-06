@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -64,6 +67,24 @@ class AppSmokeTest {
             rule.onAllNodesWithText("የፍለጋ ውጤቶች").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("የፍለጋ ውጤቶች").assertIsDisplayed()
+    }
+
+    @Test
+    fun openCategoryFromHomeGridShowsItsChapters() {
+        awaitBook()
+        // The category grid sits below the dua of the day, so scroll the home
+        // list to the "ንጽሕናና ልብስ" card (8 chapters, 11 duas) and open it.
+        rule.onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText("ንጽሕናና ልብስ"))
+        rule.onAllNodesWithText("ንጽሕናና ልብስ")[0].performClick()
+
+        rule.waitUntil(timeoutMillis = 40_000) {
+            rule.onAllNodesWithContentDescription("ተመለስ").fetchSemanticsNodes().isNotEmpty()
+        }
+        // The header summarises the category, and its chapters follow in the card.
+        rule.onNodeWithText("8 ምዕራፍ · 11 ዱዓ").assertIsDisplayed()
+        rule.onAllNodesWithText("ልብስ ሲለብስ")[0].assertIsDisplayed()
+        rule.onNodeWithText("ውዱእን ከጨረሰ በኋላ").performScrollTo().assertIsDisplayed()
     }
 
     @Test

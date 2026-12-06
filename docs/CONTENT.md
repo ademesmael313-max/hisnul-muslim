@@ -113,8 +113,10 @@ as an optional `transliteration` field:
 * Readers can hide it in *Configurations → ንባብ → የአነባበብ ጽሑፍ አሳይ*; it is searched along with
   the translation and copied/shared between the Arabic and the Amharic.
 
-Current coverage: **72 of 267** duas have a pronunciation, and **87** duas carry the wording of
-the printed edition (the other 180 are still our own translation). Chapters completed so far:
+Current coverage: **185 of 267** duas have a pronunciation. The wording of the printed edition has
+been imported in four batches — chapter 1 of the book, the ሶላት and virtue chapters, the ዚክር
+chapters, and now the chapters from *ከሰላት ቡሃላ* up to *ዕዳ* (135 duas in 89 chapters); the chapters in
+the table below are done, the rest still carry our own translation. Chapters completed so far:
 
 | Chapters | Duas | What |
 | --- | --- | --- |
@@ -123,6 +125,7 @@ the printed edition (the other 180 are still our own translation). Chapters comp
 | 15–24, 32, 33 (*ሶላት* — ኢስቲፍታሕ, ሩኩዕ, ሱጁድ, ተሸሁድ, ሰላዋት, ቁኑት) | 40 of 48 | translation + pronunciation (37 of the 40 have both) |
 | 107, 130 (*ሰላዋትን ማበረታታት, የተስቢሕ ልዕልና*) | 17 of 17 | translation (hadith wording), pronunciation for the 5 that print one |
 | 128 (*ከሰይጣን መጠበቅ*) | 1 of 1 | translation + pronunciation |
+| batch 4 — chapters 2–7, 10, 11, 25, 26, 28–31, 34–41, 43–52, 61–68, 70, 71, 73–79, 81–85, 87–99, 103, 105, 106, 108, 110–123, 126, 127, 129, 131 | 135 of 139 | translation, pronunciation where the book prints one |
 
 ### Working from a scanned book
 

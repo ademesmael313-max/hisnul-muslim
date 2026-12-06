@@ -20,9 +20,13 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   በፊት የሚደረግ ዱዓ, የዊትር ቁኑትና ከዊትር በኋላ — 40 duas in 12 chapters, with translation and
   አነባበብ. The ሰላዋት/ተስቢሕ virtue chapters (107, 130 — 17 duas) and the refuge dua of chapter
   128 came in the same batch, worded as the book prints them. 64 duas got new wording and 49 got
-  a new pronunciation, so **72 of 267** duas now show a pronunciation and **87** carry the wording
-  of the printed edition.
+  a new pronunciation, so after that batch **72 of 267** duas showed a pronunciation and **87**
+  carried the wording of the printed edition.
 * `tools/validate_asset.py` also rejects pasted line-break backslashes and emoji in text.
+* **Batch 4 of the printed text — 135 duas in 89 chapters**, from *ከሰላት ቡሃላ* (the wording of the
+  Prophet's ﷺ dhikr) through *ህመም, የአየር ሁኔታ, ፆም, ምግብ, መጓጓዣ, እንስሳ, ሀጅና ዑምራ* to *ዕዳ*. The
+  app now shows **185 of 267** pronunciations. Verbatim wording was kept, so a few known typos
+  travel with it (see the PR).
 
 ### Changed
 * The Amharic of the duas supplied so far was replaced by the wording of the printed edition,

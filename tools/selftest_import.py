@@ -43,7 +43,9 @@ def build_chapter_text(path: Path) -> set[str]:
     for chapter in (chapters[0], chapters[7]):
         lines.append(f"{chapter['id']}. {chapter['title']}")
         for dua in chapter["duas"]:
-            lines.append(dua["amharic"][:80])
+            # one paragraph per dua: a printed dua that spans two paragraphs would otherwise
+            # be counted as two entries, which is a property of the paste, not of the matcher
+            lines.append(" ".join(dua["amharic"][:80].split()))
             lines.append("")
             expected.add(str(dua["id"]))
     path.write_text("\n".join(lines), encoding="utf-8")

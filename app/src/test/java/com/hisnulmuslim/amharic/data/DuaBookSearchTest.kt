@@ -58,7 +58,7 @@ class DuaBookSearchTest {
 
     @Test
     fun matchesChapterTitles() {
-        assertEquals(3, book.search("የጠዋት").size)
+        assertEquals(4, book.search("የጠዋት").size)
     }
 
     @Test

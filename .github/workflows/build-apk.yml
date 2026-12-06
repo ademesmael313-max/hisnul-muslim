@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  APK_VERSION: "1.1.0"
+  APK_VERSION: "1.2.0"
 
 jobs:
   build:

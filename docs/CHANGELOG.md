@@ -2,6 +2,23 @@
 
 All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
 
+## 1.2.0 — unreleased
+
+### Added
+* **አነባበብ (pronunciation) for duas**: a dua may now carry an Amharic-script reading of the
+  Arabic, shown between the Arabic and the translation, with its own on/off switch in
+  *Configurations → ንባብ*. It is also searchable and included when a dua is copied or shared.
+* `tools/translations/transliteration.json` feeds those readings into the asset; a dua without
+  one is simply unchanged, so the field can be filled in gradually.
+* `tools/validate_asset.py` rejects transliterations that are not in Ethiopic script; the unit
+  tests cover the parser, search and share-text ordering.
+* First content in this format: **አንቀጸ ኩርሲ** (dua 75, chapter *የጠዋትና የማታ ዚክር*) now carries the
+  Amharic translation and pronunciation supplied from the printed book.
+
+### Changed
+* The Amharic of dua 75 was replaced by the wording supplied from the printed DAR AL-KHAIR
+  edition so the app matches the book readers hold.
+
 ## 1.1.0 — 2026-11-12
 
 Polish and hardening release.

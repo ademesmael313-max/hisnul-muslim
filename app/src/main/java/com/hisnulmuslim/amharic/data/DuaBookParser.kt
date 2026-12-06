@@ -52,6 +52,7 @@ object DuaBookParser {
                             arabic = duaJson.optString("arabic").trim(),
                             amharic = duaJson.optString("amharic").trim(),
                             repeat = duaJson.optInt("repeat", 1).coerceAtLeast(1),
+                            transliteration = duaJson.optString("transliteration").trim(),
                             chapterId = chapterId,
                             chapterTitle = chapterTitle,
                             categoryId = categoryId,

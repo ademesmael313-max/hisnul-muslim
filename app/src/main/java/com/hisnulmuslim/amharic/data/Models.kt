@@ -6,6 +6,8 @@ data class Dua(
     val arabic: String,
     val amharic: String,
     val repeat: Int,
+    /** Amharic-script pronunciation of the Arabic, when the book provides one. */
+    val transliteration: String = "",
     val chapterId: Int,
     val chapterTitle: String,
     val categoryId: String,
@@ -14,6 +16,10 @@ data class Dua(
     fun shareText(): String = buildString {
         if (arabic.isNotBlank()) {
             append(arabic)
+            append("\n\n")
+        }
+        if (transliteration.isNotBlank()) {
+            append(transliteration)
             append("\n\n")
         }
         append(amharic)
@@ -62,6 +68,7 @@ data class DuaBook(
         val arabicNeedle = normalizeArabic(needle)
         return allDuas.filter { dua ->
             normalize(dua.amharic).contains(plainNeedle) ||
+                (plainNeedle.isNotEmpty() && normalize(dua.transliteration).contains(plainNeedle)) ||
                 normalize(dua.chapterTitle).contains(plainNeedle) ||
                 (arabicNeedle.isNotEmpty() && normalizeArabic(dua.arabic).contains(arabicNeedle))
         }

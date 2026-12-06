@@ -43,6 +43,8 @@
     <string name="amharic_size">የአማርኛ ፊደል መጠን</string>
     <string name="show_arabic">ዐረብኛ ጽሑፍ አሳይ</string>
     <string name="show_translation">የአማርኛ ትርጉም አሳይ</string>
+    <string name="show_transliteration">የአነባበብ ጽሑፍ አሳይ</string>
+    <string name="transliteration">አነባበብ</string>
     <string name="size_preview">ናሙና፦ አላህ ሆይ፤ ማርልኝ።</string>
     <string name="settings_data">ውሂብ</string>
     <string name="reset_all_counters">ሁሉንም ቆጣሪዎች አጽዳ</string>

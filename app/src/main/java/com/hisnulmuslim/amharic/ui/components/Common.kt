@@ -365,6 +365,25 @@ fun DuaCard(
                 Spacer(Modifier.height(12.dp))
             }
 
+            if (settings.showTransliteration && dua.transliteration.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.transliteration),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = dua.transliteration,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = (settings.amharicSize - 1f).coerceAtLeast(12f).sp,
+                        lineHeight = ((settings.amharicSize - 1f).coerceAtLeast(12f) * 1.8f).sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Justify,
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
             if (settings.showTranslation) {
                 Text(
                     text = dua.amharic,

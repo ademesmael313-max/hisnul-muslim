@@ -154,6 +154,7 @@ private fun AppNavigation(
                 onAmharicSize = viewModel::setAmharicSize,
                 onShowArabic = viewModel::setShowArabic,
                 onShowTranslation = viewModel::setShowTranslation,
+                onShowTransliteration = viewModel::setShowTransliteration,
                 onResetCounters = viewModel::resetAllCounters,
                 onClearFavorites = viewModel::clearFavorites,
                 onOpenAbout = { navController.navigate(Routes.ABOUT) },

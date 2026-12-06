@@ -23,6 +23,7 @@ data class AppSettings(
     val amharicSize: Float = 16f,
     val showArabic: Boolean = true,
     val showTranslation: Boolean = true,
+    val showTransliteration: Boolean = true,
     val favorites: Set<Int> = emptySet(),
     val counters: Map<Int, Int> = emptyMap(),
     val tasbihCount: Int = 0,
@@ -47,6 +48,7 @@ class SettingsStore(context: Context) {
                 amharicSize = prefs[Keys.AMHARIC_SIZE] ?: 16f,
                 showArabic = prefs[Keys.SHOW_ARABIC] ?: true,
                 showTranslation = prefs[Keys.SHOW_TRANSLATION] ?: true,
+                showTransliteration = prefs[Keys.SHOW_TRANSLITERATION] ?: true,
                 favorites = prefs[Keys.FAVORITES]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
                 counters = decodeCounters(prefs[Keys.COUNTERS]),
                 tasbihCount = prefs[Keys.TASBIH] ?: 0,
@@ -62,6 +64,8 @@ class SettingsStore(context: Context) {
     suspend fun setShowArabic(show: Boolean) = store.edit { it[Keys.SHOW_ARABIC] = show }
 
     suspend fun setShowTranslation(show: Boolean) = store.edit { it[Keys.SHOW_TRANSLATION] = show }
+
+    suspend fun setShowTransliteration(show: Boolean) = store.edit { it[Keys.SHOW_TRANSLITERATION] = show }
 
     suspend fun toggleFavorite(duaId: Int) = store.edit { prefs ->
         val favorites = prefs[Keys.FAVORITES]?.toMutableSet() ?: mutableSetOf()
@@ -112,6 +116,7 @@ class SettingsStore(context: Context) {
         val AMHARIC_SIZE = floatPreferencesKey("amharic_size")
         val SHOW_ARABIC = booleanPreferencesKey("show_arabic")
         val SHOW_TRANSLATION = booleanPreferencesKey("show_translation")
+        val SHOW_TRANSLITERATION = booleanPreferencesKey("show_transliteration")
         val FAVORITES = stringSetPreferencesKey("favorites")
         val COUNTERS = stringPreferencesKey("counters")
         val TASBIH = intPreferencesKey("tasbih_count")

@@ -63,6 +63,7 @@ fun SettingsScreen(
     onAmharicSize: (Float) -> Unit,
     onShowArabic: (Boolean) -> Unit,
     onShowTranslation: (Boolean) -> Unit,
+    onShowTransliteration: (Boolean) -> Unit,
     onResetCounters: () -> Unit,
     onClearFavorites: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -185,6 +186,11 @@ fun SettingsScreen(
                     title = stringResource(R.string.show_translation),
                     checked = settings.showTranslation,
                     onCheckedChange = onShowTranslation,
+                )
+                SwitchRow(
+                    title = stringResource(R.string.show_transliteration),
+                    checked = settings.showTransliteration,
+                    onCheckedChange = onShowTransliteration,
                 )
             }
 

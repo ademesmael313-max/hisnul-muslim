@@ -11,6 +11,7 @@
     <string name="categories_count">%1$d ምድብ</string>
     <string name="all_chapters">ሁሉም ምዕራፎች</string>
     <string name="chapters_count">%1$d ምዕራፍ · %2$d ዱዓ</string>
+    <string name="category_chapters_count">%1$d ምዕራፍ</string>
     <string name="search_results">የፍለጋ ውጤቶች</string>
     <string name="no_results">ምንም አልተገኘም</string>
     <string name="no_results_hint">ሌላ ቃል ይፈልጉ ወይም ሌላ ምድብ ይክፈቱ።</string>
@@ -62,7 +63,7 @@
     <string name="about_privacy">ግላዊነት</string>
     <string name="about_privacy_body">መተግበሪያው ምንም ዓይነት መረጃ አይሰበስብም፤ ኢንተርኔት አይጠቀምም። ተወዳጆችና ቅንብሮች በስልኩ ላይ ብቻ ይቀመጣሉ።</string>
     <string name="about_credits">ምስጋና</string>
-    <string name="about_credits_body">የአማርኛ ፊደል፦ Noto Sans Ethiopic (SIL Open Font License 1.1)። የዐረብኛ ጽሑፍ ምንጭ፦ hisnmuslim.com የዱዓ ውሂብ ስብስብ።</string>
+    <string name="about_credits_body">የአማርኛ ፊደል፦ Noto Sans Ethiopic እና Noto Serif Ethiopic፤ የዐረብኛ ፊደል፦ Noto Naskh Arabic (SIL Open Font License 1.1)። የዐረብኛ ጽሑፍ ምንጭ፦ hisnmuslim.com የዱዓ ውሂብ ስብስብ።</string>
     <string name="version_label">ስሪት %1$s</string>
 
     <!-- Tasbih -->

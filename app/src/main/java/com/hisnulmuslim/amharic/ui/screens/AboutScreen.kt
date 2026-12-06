@@ -1,5 +1,7 @@
 package com.hisnulmuslim.amharic.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,26 +10,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hisnulmuslim.amharic.R
+import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.entrance
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     appVersion: String,
@@ -36,26 +32,10 @@ fun AboutScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
-                title = {
-                    Text(
-                        text = stringResource(R.string.about_title),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+            ScreenHeader(
+                title = stringResource(R.string.about_title),
+                kicker = stringResource(R.string.version_label, appVersion),
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
@@ -64,25 +44,30 @@ fun AboutScreen(
                 .fillMaxWidth()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = contentSidePadding(), vertical = 12.dp),
+                .padding(horizontal = contentSidePadding(), vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AboutBlock(
                 title = stringResource(R.string.about_book),
                 body = stringResource(R.string.about_book_body),
+                modifier = Modifier.entrance(delayMillis = 40, distance = 22f),
             )
             AboutBlock(
                 title = stringResource(R.string.about_content),
                 body = stringResource(R.string.about_content_body),
+                modifier = Modifier.entrance(delayMillis = 90, distance = 22f),
             )
             AboutBlock(
                 title = stringResource(R.string.about_privacy),
                 body = stringResource(R.string.about_privacy_body),
+                modifier = Modifier.entrance(delayMillis = 140, distance = 22f),
             )
             AboutBlock(
                 title = stringResource(R.string.about_credits),
                 body = stringResource(R.string.about_credits_body),
+                modifier = Modifier.entrance(delayMillis = 190, distance = 22f),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.version_label, appVersion),
                 style = MaterialTheme.typography.labelSmall,
@@ -94,14 +79,16 @@ fun AboutScreen(
 }
 
 @Composable
-private fun AboutBlock(title: String, body: String) {
+private fun AboutBlock(title: String, body: String, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+        ),
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(

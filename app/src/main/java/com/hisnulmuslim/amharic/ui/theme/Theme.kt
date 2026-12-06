@@ -1,33 +1,38 @@
 package com.hisnulmuslim.amharic.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
     primary = Emerald,
-    onPrimary = Color.White,
+    onPrimary = Color(0xFFF3FBF6),
     primaryContainer = EmeraldSoft,
     onPrimaryContainer = Color(0xFF00281C),
     secondary = Color(0xFF7A5C13),
     onSecondary = Color.White,
     secondaryContainer = GoldSoft,
-    onSecondaryContainer = Color(0xFF261A00),
+    onSecondaryContainer = Color(0xFF2B1D00),
     tertiary = Gold,
     onTertiary = Color(0xFF261A00),
     background = Sand,
     onBackground = Ink,
     surface = SandSurface,
     onSurface = Ink,
-    surfaceVariant = Color(0xFFE9E2D2),
+    surfaceVariant = Color(0xFFEFE8DA),
     onSurfaceVariant = InkSoft,
     outline = Color(0xFF8C948D),
-    outlineVariant = Color(0xFFD5CDBC),
+    outlineVariant = Color(0xFFDED4C0),
     error = Color(0xFFB3261E),
     onError = Color.White,
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
 )
 
 private val DarkColors = darkColorScheme(
@@ -39,7 +44,7 @@ private val DarkColors = darkColorScheme(
     onSecondary = Color(0xFF3A2E00),
     secondaryContainer = Color(0xFF544419),
     onSecondaryContainer = Color(0xFFFFE9B0),
-    tertiary = Gold,
+    tertiary = GoldBright,
     onTertiary = Color(0xFF261A00),
     background = NightBackground,
     onBackground = Cream,
@@ -48,9 +53,19 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = NightSurfaceHigh,
     onSurfaceVariant = CreamSoft,
     outline = Color(0xFF7E8C84),
-    outlineVariant = Color(0xFF32413A),
+    outlineVariant = Color(0xFF2C3B33),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
+    errorContainer = Color(0xFF4E1511),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
+
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
@@ -61,6 +76,7 @@ fun HisnulMuslimTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = AppTypography,
+        shapes = AppShapes,
         content = content,
     )
 }

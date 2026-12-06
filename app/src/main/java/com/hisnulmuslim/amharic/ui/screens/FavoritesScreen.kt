@@ -1,21 +1,13 @@
 package com.hisnulmuslim.amharic.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,10 +18,10 @@ import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.EmptyState
+import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
     book: DuaBook,
@@ -46,35 +38,14 @@ fun FavoritesScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
+            ScreenHeader(
+                title = stringResource(R.string.favorites),
+                kicker = if (favorites.isEmpty()) {
+                    null
+                } else {
+                    stringResource(R.string.duas_count, favorites.size)
                 },
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.favorites),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        if (favorites.isNotEmpty()) {
-                            Text(
-                                text = stringResource(R.string.duas_count, favorites.size),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
@@ -83,8 +54,8 @@ fun FavoritesScreen(
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
-                top = innerPadding.calculateTopPadding() + 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                top = innerPadding.calculateTopPadding() + 4.dp,
+                bottom = innerPadding.calculateBottomPadding() + 28.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -101,6 +72,7 @@ fun FavoritesScreen(
                         SectionHeader(
                             title = duas.first().chapterTitle,
                             trailing = stringResource(R.string.duas_count, duas.size),
+                            modifier = Modifier.padding(top = 6.dp),
                         )
                     }
                     items(items = duas, key = { dua: Dua -> dua.id }) { dua ->

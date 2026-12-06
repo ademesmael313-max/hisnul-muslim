@@ -1,23 +1,26 @@
 package com.hisnulmuslim.amharic.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
@@ -34,12 +37,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,8 +67,19 @@ import com.hisnulmuslim.amharic.ui.components.CategoryCard
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.EmptyState
+import com.hisnulmuslim.amharic.ui.components.HeaderIcon
+import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.isLightTheme
+import com.hisnulmuslim.amharic.ui.components.pressable
+import com.hisnulmuslim.amharic.ui.theme.GoldBright
+import com.hisnulmuslim.amharic.ui.theme.GoldHairline
+import com.hisnulmuslim.amharic.ui.theme.arabicTextStyle
+import com.hisnulmuslim.amharic.ui.theme.categoryAccent
+import com.hisnulmuslim.amharic.ui.theme.heroContent
+import com.hisnulmuslim.amharic.ui.theme.heroGradient
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,39 +112,22 @@ fun HomeScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.home_title),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.home_subtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
-                        )
-                    }
-                },
+            ScreenHeader(
+                title = stringResource(R.string.home_title),
+                kicker = stringResource(R.string.home_subtitle),
                 actions = {
-                    IconButton(onClick = onOpenFavorites) {
-                        Icon(
-                            imageVector = Icons.Filled.BookmarkBorder,
-                            contentDescription = stringResource(R.string.favorites),
-                        )
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(R.string.settings),
-                        )
-                    }
+                    HeaderIcon(
+                        icon = Icons.Filled.BookmarkBorder,
+                        label = stringResource(R.string.favorites),
+                        onClick = onOpenFavorites,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    HeaderIcon(
+                        icon = Icons.Filled.Settings,
+                        label = stringResource(R.string.settings),
+                        onClick = onOpenSettings,
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
             )
         },
         floatingActionButton = {
@@ -147,30 +145,16 @@ fun HomeScreen(
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
-                top = innerPadding.calculateTopPadding() + 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 96.dp,
+                top = innerPadding.calculateTopPadding() + 4.dp,
+                bottom = innerPadding.calculateBottomPadding() + 104.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "search") {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) {
-                                Icon(
-                                    Icons.Filled.Clear,
-                                    contentDescription = stringResource(R.string.clear_search),
-                                )
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(20.dp),
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    modifier = Modifier.entrance(delayMillis = 40, distance = 22f),
                 )
             }
 
@@ -191,15 +175,18 @@ fun HomeScreen(
                     SectionHeader(
                         title = stringResource(R.string.categories),
                         trailing = stringResource(R.string.categories_count, book.categories.size),
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .entrance(delayMillis = 120, distance = 18f),
                     )
                 }
 
-                items(
+                itemsIndexed(
                     items = book.categories.chunked(2),
-                    key = { row -> row.joinToString("-") { it.id } },
-                ) { row ->
+                    key = { _, row -> row.joinToString("-") { it.id } },
+                ) { _, row ->
                     Row(
+                        modifier = Modifier.height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
@@ -209,7 +196,9 @@ fun HomeScreen(
                                 chapterCount = book.chaptersOf(category.id).size,
                                 accentIndex = accentIndex[category.id] ?: 0,
                                 onClick = { onOpenCategory(category.id) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             )
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -224,13 +213,18 @@ fun HomeScreen(
                             book.chapters.size,
                             book.allDuas.size,
                         ),
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
 
                 grouped.forEach { (category, chapters) ->
                     item(key = "group-${category.id}") {
-                        ChapterGroup(category = category, chapters = chapters, onOpenChapter = onOpenChapter)
+                        ChapterGroup(
+                            category = category,
+                            chapters = chapters,
+                            accentIndex = accentIndex[category.id] ?: 0,
+                            onOpenChapter = onOpenChapter,
+                        )
                     }
                 }
             } else {
@@ -238,7 +232,7 @@ fun HomeScreen(
                     SectionHeader(
                         title = stringResource(R.string.search_results),
                         trailing = stringResource(R.string.duas_count, results.size),
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
                 if (results.isEmpty()) {
@@ -268,35 +262,100 @@ fun HomeScreen(
     }
 }
 
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = {
+            Text(
+                text = stringResource(R.string.search_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        },
+        trailingIcon = {
+            AnimatedVisibility(
+                visible = query.isNotEmpty(),
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Filled.Clear,
+                        contentDescription = stringResource(R.string.clear_search),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(20.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            cursorColor = MaterialTheme.colorScheme.primary,
+        ),
+    )
+}
+
 /** A category heading followed by one card holding all of its chapters. */
 @Composable
 private fun ChapterGroup(
     category: Category,
     chapters: List<Chapter>,
+    accentIndex: Int,
     onOpenChapter: (Int) -> Unit,
 ) {
+    val light = isLightTheme()
+    val (accent, _) = categoryAccent(accentIndex, light)
     Column {
         SectionHeader(
             title = category.title,
-            trailing = stringResource(R.string.chapters_count, chapters.size, chapters.sumOf { it.duas.size }),
+            trailing = stringResource(
+                R.string.chapters_count,
+                chapters.size,
+                chapters.sumOf { it.duas.size },
+            ),
             modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
         )
         Card(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            ),
         ) {
-            Column {
+            Column(Modifier.padding(vertical = 4.dp)) {
                 chapters.forEachIndexed { index, chapter ->
                     ChapterRow(
                         chapter = chapter,
                         categoryTitle = category.title,
                         onClick = { onOpenChapter(chapter.id) },
+                        accent = accent,
                     )
                     if (index != chapters.lastIndex) {
                         HorizontalDivider(
                             modifier = Modifier.padding(start = 70.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
                         )
                     }
                 }
@@ -313,87 +372,175 @@ private fun DuaOfTheDayCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
-    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val light = isLightTheme()
+    val content = heroContent(light)
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(28.dp)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(MaterialTheme.colorScheme.primary)
-            .clickable(onClick = onClick),
+            .entrance(delayMillis = 80, distance = 30f)
+            .clip(shape)
+            .background(Brush.linearGradient(heroGradient(light)))
+            .pressable(interaction, scale = 0.985f)
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            ),
     ) {
+        // Faint concentric rings, a quiet nod to the geometric ornament.
         Box(
             Modifier
-                .matchParentSize()
+                .align(Alignment.TopEnd)
+                .offset(x = 46.dp, y = (-46).dp)
+                .size(152.dp)
+                .border(1.dp, GoldHairline, CircleShape),
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 24.dp, y = (-24).dp)
+                .size(96.dp)
+                .border(1.dp, GoldHairline.copy(alpha = 0.5f), CircleShape),
+        )
+        // Gold hairline along the top edge.
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(1.5.dp)
                 .background(
-                    Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                    Brush.horizontalGradient(
+                        listOf(Color.Transparent, GoldHairline, Color.Transparent),
                     ),
                 ),
         )
-        Column(Modifier.padding(20.dp)) {
+
+        Column(Modifier.padding(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Filled.AutoAwesome,
-                    contentDescription = null,
-                    tint = onPrimary,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .background(content.copy(alpha = 0.16f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = GoldBright,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+                Spacer(Modifier.width(9.dp))
                 Text(
                     text = stringResource(R.string.dua_of_the_day),
                     style = MaterialTheme.typography.labelLarge,
-                    color = onPrimary.copy(alpha = 0.9f),
+                    color = content,
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                        contentDescription = stringResource(
-                            if (isFavorite) R.string.favorite_remove else R.string.favorite_add
-                        ),
-                        tint = onPrimary.copy(alpha = if (isFavorite) 1f else 0.75f),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+                HeroFavorite(
+                    isFavorite = isFavorite,
+                    content = content,
+                    onToggle = onToggleFavorite,
+                )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = dua.chapterTitle,
                 style = MaterialTheme.typography.titleMedium,
-                color = onPrimary,
+                color = content.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(8.dp))
+            if (dua.arabic.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = dua.arabic,
+                    style = arabicTextStyle(20f),
+                    color = content,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = dua.amharic,
                 style = MaterialTheme.typography.bodyMedium,
-                color = onPrimary.copy(alpha = 0.92f),
+                color = content.copy(alpha = 0.92f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatPill("${book.chapters.size} ምዕራፍ")
-                StatPill("${book.allDuas.size} ዱዓ")
-                StatPill("${book.categories.size} ምድብ")
+                HeroPill("${book.chapters.size} ምዕራፍ", content)
+                HeroPill("${book.allDuas.size} ዱዓ", content)
+                HeroPill("${book.categories.size} ምድብ", content)
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "ንበብ →",
-                style = MaterialTheme.typography.labelLarge,
-                color = onPrimary,
-            )
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "ንበብ",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = GoldBright,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = GoldBright,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StatPill(text: String) {
+private fun HeroFavorite(
+    isFavorite: Boolean,
+    content: Color,
+    onToggle: () -> Unit,
+) {
+    val pop = remember { Animatable(1f) }
+    var initialised by remember { mutableStateOf(false) }
+    LaunchedEffect(isFavorite) {
+        if (initialised) {
+            pop.snapTo(0.7f)
+            pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+        }
+        initialised = true
+    }
+    IconButton(
+        onClick = onToggle,
+        modifier = Modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.12f)),
+    ) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+            contentDescription = stringResource(
+                if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+            ),
+            tint = content.copy(alpha = if (isFavorite) 1f else 0.7f),
+            modifier = Modifier
+                .size(19.dp)
+                .graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                },
+        )
+    }
+}
+
+@Composable
+private fun HeroPill(text: String, content: Color) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        color = content.copy(alpha = 0.14f),
+        contentColor = content,
     ) {
         Text(
             text = text,

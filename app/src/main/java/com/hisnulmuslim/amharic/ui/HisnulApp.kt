@@ -1,5 +1,11 @@
 package com.hisnulmuslim.amharic.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -82,6 +88,18 @@ private fun AppNavigation(
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
+        enterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(320, easing = FastOutSlowInEasing),
+            ) { width -> width / 10 } + fadeIn(tween(240))
+        },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(280, easing = FastOutSlowInEasing),
+            ) { width -> width / 10 } + fadeOut(tween(200))
+        },
     ) {
         composable(Routes.HOME) {
             HomeScreen(

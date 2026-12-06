@@ -110,7 +110,7 @@ next to a release install.
 │       │       ├── screens/            Home, Chapter, Favorites, Settings, About, Tasbih
 │       │       └── theme/              colours, Ethiopic typography, Material 3 theme
 │       └── res/
-│           ├── font/noto_sans_ethiopic.ttf
+│           ├── font/noto_{sans,serif}_ethiopic_*.ttf, noto_naskh_arabic_*.ttf
 │           ├── mipmap-*/ic_launcher*.png
 │           └── values/{strings,colors,themes}.xml   ← all UI text is Amharic
 ├── tools/                      content pipeline (Python, not part of the APK)
@@ -136,8 +136,11 @@ next to a release install.
 * **Amharic** — written for this project (`tools/translations/part*.json`), one entry per
   dua, meaning-focused rather than word-for-word. Chapter titles, category names and the
   whole UI are Amharic too.
-* **Font** — Noto Sans Ethiopic, bundled so Amharic renders identically on every phone
-  (SIL Open Font License 1.1, see `docs/LICENSE-NotoSansEthiopic.txt`).
+* **Fonts** — Noto Sans Ethiopic for the UI and Noto Serif Ethiopic for headings, both bundled
+  with their real 400/500/600/700 cuts so Amharic keeps its weight hierarchy on every phone;
+  the Arabic text is set in Noto Naskh Arabic. All three are SIL Open Font License 1.1 (see
+  `docs/LICENSE-NotoSansEthiopic.txt`, `docs/LICENSE-NotoSerifEthiopic.txt`,
+  `docs/LICENSE-NotoNaskhArabic.txt`).
 
 > **Please have a scholar review the Amharic.** Translations of religious texts should be
 > checked before publishing; the Arabic text is the authoritative source. See
@@ -235,6 +238,8 @@ the debug and release APKs and uploads them as artifacts. Pushing a tag
   About screen, which is already the case.
 * Amharic translation and UI: © the project authors, released under the same MIT terms —
   review before commercial reuse.
-* Noto Sans Ethiopic: SIL OFL 1.1 (`docs/LICENSE-NotoSansEthiopic.txt`).
+* Noto Sans Ethiopic, Noto Serif Ethiopic and Noto Naskh Arabic: SIL OFL 1.1
+  (`docs/LICENSE-NotoSansEthiopic.txt`, `docs/LICENSE-NotoSerifEthiopic.txt`,
+  `docs/LICENSE-NotoNaskhArabic.txt`).
 
 See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed between versions.

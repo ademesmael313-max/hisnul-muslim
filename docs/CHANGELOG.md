@@ -4,6 +4,14 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
 
 ## 1.2.0 — unreleased
 
+### Changed
+* **New typography and motion**: the app now ships real 400/500/600/700 cuts of Noto Sans
+  Ethiopic (a single file was registered at four weights, so Amharic had no bold), a serif
+  Ethiopic face for headings and Noto Naskh Arabic for the dua text. Screen headers are
+  transparent with a serif title, cards spring under the finger, lists fade in, screens slide
+  in on navigation, bookmarks pop when toggled and the tasbih counter gained a progress ring.
+
+
 ### Added
 * **Modern home screen**: a gradient dua-of-the-day hero with the book's totals, a colour-coded
   category grid, chapters grouped under their category heading, and rounded, softly bordered

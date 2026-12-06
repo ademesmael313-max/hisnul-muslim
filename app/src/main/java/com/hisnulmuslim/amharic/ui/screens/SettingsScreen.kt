@@ -1,5 +1,6 @@
 package com.hisnulmuslim.amharic.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hisnulmuslim.amharic.R
+import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.entrance
 import com.hisnulmuslim.amharic.data.AppSettings
 
 /** Destructive actions that ask for confirmation first. */
@@ -72,26 +75,10 @@ fun SettingsScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+            ScreenHeader(
+                title = stringResource(R.string.settings),
+                kicker = stringResource(R.string.app_name),
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
@@ -103,7 +90,10 @@ fun SettingsScreen(
                 .padding(horizontal = contentSidePadding(), vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SettingsCard(title = stringResource(R.string.settings_appearance)) {
+            SettingsCard(
+                title = stringResource(R.string.settings_appearance),
+                modifier = Modifier.entrance(delayMillis = 40, distance = 22f),
+            ) {
                 Text(
                     text = stringResource(R.string.theme),
                     style = MaterialTheme.typography.bodyMedium,
@@ -129,7 +119,10 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsCard(title = stringResource(R.string.settings_reading)) {
+            SettingsCard(
+                title = stringResource(R.string.settings_reading),
+                modifier = Modifier.entrance(delayMillis = 90, distance = 22f),
+            ) {
                 var arabicSize by remember(settings.arabicSize) {
                     mutableFloatStateOf(settings.arabicSize)
                 }
@@ -194,7 +187,10 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsCard(title = stringResource(R.string.settings_data)) {
+            SettingsCard(
+                title = stringResource(R.string.settings_data),
+                modifier = Modifier.entrance(delayMillis = 140, distance = 22f),
+            ) {
                 OutlinedButton(
                     onClick = { pendingAction = DestructiveAction.RESET_COUNTERS },
                     modifier = Modifier.fillMaxWidth(),
@@ -213,10 +209,15 @@ fun SettingsScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .entrance(delayMillis = 190, distance = 22f)
                     .clickable(onClick = onOpenAbout),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                ),
             ) {
                 Row(
                     modifier = Modifier.padding(18.dp),
@@ -280,13 +281,18 @@ fun SettingsScreen(
 @Composable
 private fun SettingsCard(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+        ),
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(

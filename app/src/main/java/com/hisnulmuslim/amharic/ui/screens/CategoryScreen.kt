@@ -1,50 +1,45 @@
 package com.hisnulmuslim.amharic.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.data.Category
 import com.hisnulmuslim.amharic.data.Chapter
+import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
 import com.hisnulmuslim.amharic.ui.components.EmptyState
+import com.hisnulmuslim.amharic.ui.components.ScreenHeader
+import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.categoryIcon
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.entrance
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
+import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
-/** All chapters of one category, with the category description as a header. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** All chapters of one category, with a hero card and the chapter list. */
 @Composable
 fun CategoryScreen(
     book: DuaBook,
@@ -62,28 +57,10 @@ fun CategoryScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
-                title = {
-                    Text(
-                        text = category.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+            ScreenHeader(
+                title = category.title,
+                kicker = stringResource(R.string.categories),
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
@@ -92,53 +69,20 @@ fun CategoryScreen(
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
-                top = innerPadding.calculateTopPadding() + 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                top = innerPadding.calculateTopPadding() + 4.dp,
+                bottom = innerPadding.calculateBottomPadding() + 28.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "header") {
-                Card(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = container),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Column(Modifier.padding(20.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(52.dp)
-                                .background(accent.copy(alpha = if (light) 0.14f else 0.24f), CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = categoryIcon(category.icon),
-                                contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.size(26.dp),
-                            )
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            text = category.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.chapters_count, chapters.size, duas),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (category.description.isNotBlank()) {
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                text = category.description,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
+                CategoryHero(
+                    category = category,
+                    accent = accent,
+                    container = container,
+                    chapters = chapters.size,
+                    duas = duas,
+                    light = light,
+                )
             }
 
             if (chapters.isEmpty()) {
@@ -149,23 +93,36 @@ fun CategoryScreen(
                     )
                 }
             } else {
+                item(key = "chapters-title") {
+                    SectionHeader(
+                        title = stringResource(R.string.all_chapters),
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 item(key = "chapters") {
                     Card(
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        ),
                     ) {
-                        Column {
+                        Column(Modifier.padding(vertical = 4.dp)) {
                             chapters.forEachIndexed { index, chapter: Chapter ->
                                 ChapterRow(
                                     chapter = chapter,
                                     categoryTitle = category.title,
                                     onClick = { onOpenChapter(chapter.id) },
+                                    accent = accent,
                                 )
                                 if (index != chapters.lastIndex) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(start = 70.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
                                     )
                                 }
                             }
@@ -174,5 +131,170 @@ fun CategoryScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CategoryHero(
+    category: Category,
+    accent: Color,
+    container: Color,
+    chapters: Int,
+    duas: Int,
+    light: Boolean,
+) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .entrance(delayMillis = 40, distance = 26f)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.55f))))
+            .border(1.dp, accent.copy(alpha = 0.18f), shape),
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 40.dp, y = (-40).dp)
+                .size(140.dp)
+                .border(1.dp, accent.copy(alpha = 0.16f), CircleShape),
+        )
+        Column(Modifier.padding(22.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(accent, accent.copy(alpha = 0.72f)),
+                        ),
+                        RoundedCornerShape(18.dp),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = categoryIcon(category.icon),
+                    contentDescription = null,
+                    tint = if (light) Color.White else Color(0xFF08150F),
+                    modifier = Modifier.size(27.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.chapters_count, chapters, duas),
+                style = MaterialTheme.typography.labelLarge,
+                color = accent,
+            )
+            if (category.description.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = category.description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+// --- Previews ---------------------------------------------------------------
+// Sample data keeps the previews independent of the bundled JSON asset.
+
+private const val PREVIEW_CATEGORY_ID = "preview_purity"
+
+private fun previewBook(category: Category, chapters: List<Chapter>): DuaBook =
+    DuaBook(categories = listOf(category), chapters = chapters)
+
+private fun previewChapters(categoryId: String, titles: List<String>): List<Chapter> =
+    titles.mapIndexed { index, title ->
+        val id = index + 1
+        Chapter(
+            id = id,
+            title = title,
+            categoryId = categoryId,
+            order = index,
+            duas = listOf(
+                Dua(
+                    id = id,
+                    arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+                    amharic = "አላህ ጥራት ይገባው፤ ምስጋናም ለእሱ ነው።",
+                    repeat = 1,
+                    chapterId = id,
+                    chapterTitle = title,
+                    categoryId = categoryId,
+                ),
+            ),
+        )
+    }
+
+@Preview(name = "Category", showBackground = true)
+@Composable
+private fun CategoryScreenPreview() {
+    val category = Category(
+        id = PREVIEW_CATEGORY_ID,
+        title = "ንጽሕናና ልብስ",
+        description = "ከመታጠብ፣ ከውዱእና ከልብስ ጋር የተያያዙ ዱዓዎች።",
+        icon = "Opacity",
+    )
+    HisnulMuslimTheme {
+        CategoryScreen(
+            book = previewBook(
+                category,
+                previewChapters(
+                    category.id,
+                    listOf("ልብስ ሲለብስ", "አዲስ ልብስ ሲለብስ", "ውዱእ ከመጀመሩ በፊት"),
+                ),
+            ),
+            category = category,
+            onBack = {},
+            onOpenChapter = {},
+        )
+    }
+}
+
+@Preview(name = "Category – long title", showBackground = true)
+@Composable
+private fun CategoryScreenLongTitlePreview() {
+    val category = Category(
+        id = PREVIEW_CATEGORY_ID,
+        title = "ረዥም ርዕስ ያላቸው የጉዞ፣ የመንገድና የትራንስፖርት ዱዓዎችና ዚክሮች",
+        description = "ይህ ምድብ ርዕሱ በሁለት መስመር ሲቆረጥ እና በላይኛው አሞሌ ሲጨምቀር እንዴት እንደሚታይ ለመመልከት ነው።",
+        icon = "Flight",
+    )
+    HisnulMuslimTheme {
+        CategoryScreen(
+            book = previewBook(
+                category,
+                previewChapters(
+                    category.id,
+                    listOf(
+                        "ቤት ሲለቅና ወደ ጉዞ ሲዘጋጅ የሚባል ረዥም ዱዓ",
+                        "ተሽከርካሪ ሲሳፈርና ጉዞ ሲጀመር",
+                        "ወደ አዲስ ቦታ ሲደርስ",
+                    ),
+                ),
+            ),
+            category = category,
+            onBack = {},
+            onOpenChapter = {},
+        )
+    }
+}
+
+@Preview(name = "Category – empty", showBackground = true)
+@Composable
+private fun CategoryScreenEmptyPreview() {
+    val category = Category(
+        id = PREVIEW_CATEGORY_ID,
+        title = "ባዶ ምድብ",
+        description = "ገና ምዕራፍ ያልተጨመረበት ምድብ።",
+        icon = "Bookmark",
+    )
+    HisnulMuslimTheme {
+        CategoryScreen(
+            book = previewBook(category, emptyList()),
+            category = category,
+            onBack = {},
+            onOpenChapter = {},
+        )
     }
 }

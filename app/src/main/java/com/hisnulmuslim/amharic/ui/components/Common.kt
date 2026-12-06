@@ -3,27 +3,40 @@ package com.hisnulmuslim.amharic.ui.components
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
@@ -47,19 +60,24 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -69,10 +87,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -82,6 +98,7 @@ import com.hisnulmuslim.amharic.data.AppSettings
 import com.hisnulmuslim.amharic.data.Category
 import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
+import com.hisnulmuslim.amharic.ui.theme.arabicTextStyle
 import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
 /** Maps the icon names stored in the JSON asset to Material icons. */
@@ -115,6 +132,105 @@ fun shareText(context: Context, text: String) {
 @Composable
 fun isLightTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
+/**
+ * The shared screen header: transparent, with the page title set in the serif
+ * face and a round back button. Keeping it transparent lets the content do the
+ * colour work and keeps the status bar readable in both themes.
+ */
+@Composable
+fun ScreenHeader(
+    title: String,
+    kicker: String? = null,
+    onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = if (onBack == null) 20.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            if (kicker != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(5.dp)
+                            .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = kicker,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        actions()
+    }
+}
+
+/** A soft circular icon button used in headers. */
+@Composable
+fun HeaderIcon(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .pressable(interaction)
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
 @Composable
 fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = Modifier) {
     Row(
@@ -125,8 +241,16 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
     ) {
         Box(
             Modifier
-                .size(width = 4.dp, height = 18.dp)
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)),
+                .size(width = 4.dp, height = 20.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.primary,
+                        ),
+                    ),
+                ),
         )
         Spacer(Modifier.width(10.dp))
         Text(
@@ -135,12 +259,19 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
             color = MaterialTheme.colorScheme.onBackground,
         )
         if (trailing != null) {
+            Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Text(
-                text = trailing,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+            ) {
+                Text(
+                    text = trailing,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+            }
         }
     }
 }
@@ -155,28 +286,49 @@ fun CategoryCard(
 ) {
     val light = isLightTheme()
     val (accent, container) = categoryAccent(accentIndex, light)
-    Card(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = container),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.2f)),
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(24.dp)
+
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.62f))))
+            .border(1.dp, accent.copy(alpha = 0.16f), shape)
+            .pressable(interaction)
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            ),
     ) {
+        // A soft accent glow in the corner keeps the flat card from feeling dead.
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 26.dp, y = (-26).dp)
+                .size(78.dp)
+                .background(accent.copy(alpha = 0.10f), CircleShape),
+        )
         Column(Modifier.padding(16.dp)) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .background(accent.copy(alpha = if (light) 0.14f else 0.24f), CircleShape),
+                    .size(44.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.65f)),
+                        ),
+                        CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = categoryIcon(category.icon),
                     contentDescription = null,
-                    tint = accent,
+                    tint = if (light) Color.White else Color(0xFF08150F),
                     modifier = Modifier.size(21.dp),
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = category.title,
                 style = MaterialTheme.typography.titleSmall,
@@ -184,20 +336,27 @@ fun CategoryCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "$chapterCount ምዕራፍ",
+                    text = stringResource(R.string.category_chapters_count, chapterCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.weight(1f))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(14.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .background(accent.copy(alpha = 0.14f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
             }
         }
     }
@@ -208,24 +367,38 @@ fun ChapterRow(
     chapter: Chapter,
     categoryTitle: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Color? = null,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val tint = accent ?: MaterialTheme.colorScheme.primary
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            )
+            .pressable(interaction, scale = 0.99f)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                .size(42.dp)
+                .background(
+                    Brush.linearGradient(
+                        listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.08f)),
+                    ),
+                    RoundedCornerShape(14.dp),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = chapter.id.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = tint,
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -235,19 +408,21 @@ fun ChapterRow(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = "$categoryTitle · " + stringResource(R.string.duas_count, chapter.duas.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(8.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            modifier = Modifier.size(15.dp),
         )
     }
 }
@@ -262,7 +437,43 @@ fun RepeatBadge(repeat: Int) {
             text = "$repeat ×",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+        )
+    }
+}
+
+/** A bookmark toggle that pops when its state changes. */
+@Composable
+fun BookmarkButton(
+    isFavorite: Boolean,
+    onToggle: () -> Unit,
+) {
+    val pop = remember { Animatable(1f) }
+    var initialised by remember { mutableStateOf(false) }
+    LaunchedEffect(isFavorite) {
+        if (initialised) {
+            pop.snapTo(0.72f)
+            pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+        }
+        initialised = true
+    }
+    IconButton(onClick = onToggle) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+            contentDescription = stringResource(
+                if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+            ),
+            tint = if (isFavorite) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                },
         )
     }
 }
@@ -275,22 +486,48 @@ fun CounterChip(
     onReset: () -> Unit,
 ) {
     val done = count >= target
-    val container = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-    val content = if (done) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+    val container by animateColorAsState(
+        targetValue = if (done) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
+        animationSpec = tween(280),
+        label = "counter-container",
+    )
+    val content = if (done) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val progress = (count.toFloat() / target.coerceAtLeast(1)).coerceIn(0f, 1f)
+
     Row(
         modifier = Modifier
-            .background(container, CircleShape)
+            .clip(CircleShape)
+            .background(container)
             .clickable(onClick = onCount)
-            .padding(start = 12.dp, end = if (done) 4.dp else 12.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 10.dp, end = if (done) 4.dp else 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = if (done) Icons.Filled.Check else Icons.Filled.Add,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(6.dp))
+        if (done) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        } else {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(16.dp),
+                color = content,
+                trackColor = content.copy(alpha = 0.25f),
+                strokeWidth = 2.dp,
+            )
+            Spacer(Modifier.width(7.dp))
+        }
         Text(
             text = if (done) stringResource(R.string.counter_done) else "$count / $target",
             style = MaterialTheme.typography.labelMedium,
@@ -302,10 +539,39 @@ fun CounterChip(
                     imageVector = Icons.Filled.Refresh,
                     contentDescription = stringResource(R.string.reset_counter),
                     tint = content,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(15.dp),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ActionIcon(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
+            .pressable(interaction)
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 
@@ -323,15 +589,21 @@ fun DuaCard(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val copied = stringResource(R.string.copied)
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(tween(260)),
+        shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        ),
     ) {
-        Column(Modifier.padding(18.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (dua.repeat > 1) {
                     RepeatBadge(dua.repeat)
@@ -349,46 +621,34 @@ fun DuaCard(
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                        contentDescription = stringResource(
-                            if (isFavorite) R.string.favorite_remove else R.string.favorite_add
-                        ),
-                        tint = if (isFavorite) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+                BookmarkButton(isFavorite = isFavorite, onToggle = onToggleFavorite)
             }
 
             if (settings.showArabic && dua.arabic.isNotBlank()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .background(
                             Brush.linearGradient(
                                 listOf(
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f),
                                 ),
                             ),
+                        )
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f),
+                            RoundedCornerShape(20.dp),
                         ),
                 ) {
                     Text(
                         text = dua.arabic,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                        style = androidx.compose.ui.text.TextStyle(
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = settings.arabicSize.sp,
-                            lineHeight = (settings.arabicSize * 1.9f).sp,
-                            textAlign = TextAlign.Justify,
-                            textDirection = TextDirection.Rtl,
-                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                        style = arabicTextStyle(settings.arabicSize),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -399,9 +659,9 @@ fun DuaCard(
                 Text(
                     text = stringResource(R.string.transliteration),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = dua.transliteration,
                     style = MaterialTheme.typography.bodyMedium.copy(
@@ -423,11 +683,24 @@ fun DuaCard(
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.Transparent,
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+            Spacer(Modifier.height(8.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -442,29 +715,19 @@ fun DuaCard(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                FilledTonalIconButton(
+                ActionIcon(
+                    icon = Icons.Filled.ContentCopy,
+                    label = stringResource(R.string.copy),
                     onClick = {
                         clipboard.setText(AnnotatedString(dua.shareText()))
-                        Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
                     },
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.ContentCopy,
-                        contentDescription = stringResource(R.string.copy),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                FilledTonalIconButton(
+                )
+                ActionIcon(
+                    icon = Icons.Filled.Share,
+                    label = stringResource(R.string.share),
                     onClick = { shareText(context, dua.shareText()) },
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.share),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+                )
             }
         }
     }
@@ -480,24 +743,43 @@ fun EmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 40.dp),
+            .padding(horizontal = 24.dp, vertical = 44.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
+        Box(contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(84.dp)
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f),
+                        CircleShape,
+                    ),
             )
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                            ),
+                        ),
+                        CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(27.dp),
+                )
+            }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -523,7 +805,7 @@ val ContentMaxWidth = 720.dp
  * the screen is already narrower, so this equals [base].
  */
 @Composable
-fun contentSidePadding(base: Dp = 16.dp): Dp {
+fun contentSidePadding(base: Dp = 18.dp): Dp {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val extra = ((screenWidth - ContentMaxWidth) / 2).coerceAtLeast(0.dp)
     return base + extra
@@ -573,8 +855,16 @@ fun MessageScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(76.dp)
-                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f), CircleShape),
+                    .size(82.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                            ),
+                        ),
+                        CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -584,14 +874,14 @@ fun MessageScreen(
                     modifier = Modifier.size(34.dp),
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(22.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyMedium,
@@ -599,7 +889,7 @@ fun MessageScreen(
                 textAlign = TextAlign.Center,
             )
             if (actionLabel != null && onAction != null) {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(26.dp))
                 Button(onClick = onAction) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
@@ -607,7 +897,7 @@ fun MessageScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(actionLabel)
+                    Text(actionLabel, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

@@ -44,6 +44,17 @@ def main() -> int:
             check(dua["repeat"] >= 1, f"dua {dua['id']} has invalid repeat count")
             if not dua["arabic"].strip():
                 arabic_missing.append(dua["id"])
+            for field in ("amharic", "transliteration"):
+                value = dua.get(field, "")
+                check(
+                    "\\" not in value,
+                    f"dua {dua['id']} {field} contains a backslash (pasted line break)",
+                )
+                check(
+                    not re.search(r"[\U0001F300-\U0001FAFF\uFE0F]", value),
+                    f"dua {dua['id']} {field} contains an emoji or variation selector",
+                )
+
             pronunciation = dua.get("transliteration", "").strip()
             if pronunciation:
                 transliterated += 1

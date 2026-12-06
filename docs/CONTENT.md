@@ -113,6 +113,9 @@ as an optional `transliteration` field:
 * Readers can hide it in *Configurations → ንባብ → የአነባበብ ጽሑፍ አሳይ*; it is searched along with
   the translation and copied/shared between the Arabic and the Amharic.
 
+Current coverage: **23 of 267** duas have a pronunciation (all of chapter 1, *የጠዋትና የማታ ዚክር*,
+minus dua 82).
+
 ### Working from a scanned book
 
 A PDF made of page images has no text layer — `python3 tools/import_translation.py book.pdf`

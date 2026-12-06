@@ -12,12 +12,15 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   one is simply unchanged, so the field can be filled in gradually.
 * `tools/validate_asset.py` rejects transliterations that are not in Ethiopic script; the unit
   tests cover the parser, search and share-text ordering.
-* First content in this format: **አንቀጸ ኩርሲ** (dua 75, chapter *የጠዋትና የማታ ዚክር*) now carries the
-  Amharic translation and pronunciation supplied from the printed book.
+* **Chapter 1 (የጠዋትና የማታ ዚክር) now carries the printed text**: 23 of its 24 duas have the
+  Amharic translation and the አነባበብ from the printed DAR AL-KHAIR edition, including the
+  reference notes the book prints (ቲርሙዝይ, አቡዳውድ, ቡኻሪ…). Dua 82 is still our own translation.
+* `tools/validate_asset.py` also rejects pasted line-break backslashes and emoji in text.
 
 ### Changed
-* The Amharic of dua 75 was replaced by the wording supplied from the printed DAR AL-KHAIR
-  edition so the app matches the book readers hold.
+* The Amharic of the duas supplied so far was replaced by the wording of the printed edition,
+  so the app matches the book the readers hold. Text was kept verbatim — typos included — and
+  the suspicious spots are listed in the PR.
 
 ## 1.1.0 — 2026-11-12
 

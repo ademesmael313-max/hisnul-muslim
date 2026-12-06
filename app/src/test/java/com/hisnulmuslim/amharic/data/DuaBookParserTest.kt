@@ -27,7 +27,7 @@ class DuaBookParserTest {
     @Test
     fun sortsChaptersByOrder() {
         val book = DuaBookParser.parse(json)
-        assertEquals(listOf(1, 2), book.chapters.map { it.id })
+        assertEquals(listOf(1, 2, 3), book.chapters.map { it.id })
     }
 
     @Test

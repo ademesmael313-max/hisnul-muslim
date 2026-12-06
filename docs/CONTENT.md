@@ -113,8 +113,16 @@ as an optional `transliteration` field:
 * Readers can hide it in *Configurations → ንባብ → የአነባበብ ጽሑፍ አሳይ*; it is searched along with
   the translation and copied/shared between the Arabic and the Amharic.
 
-Current coverage: **23 of 267** duas have a pronunciation (all of chapter 1, *የጠዋትና የማታ ዚክር*,
-minus dua 82).
+Current coverage: **72 of 267** duas have a pronunciation, and **87** duas carry the wording of
+the printed edition (the other 180 are still our own translation). Chapters completed so far:
+
+| Chapters | Duas | What |
+| --- | --- | --- |
+| 1 (*የጠዋትና የማታ ዚክር*) | 23 of 24 | translation + pronunciation |
+| 9, 12, 13, 14 (*ውዱእ, መስጊድ, አዛን መልሶ መስጠት*) | 6 of 6 | translation + pronunciation |
+| 15–24, 32, 33 (*ሶላት* — ኢስቲፍታሕ, ሩኩዕ, ሱጁድ, ተሸሁድ, ሰላዋት, ቁኑት) | 40 of 48 | translation + pronunciation (37 of the 40 have both) |
+| 107, 130 (*ሰላዋትን ማበረታታት, የተስቢሕ ልዕልና*) | 17 of 17 | translation (hadith wording), pronunciation for the 5 that print one |
+| 128 (*ከሰይጣን መጠበቅ*) | 1 of 1 | translation + pronunciation |
 
 ### Working from a scanned book
 

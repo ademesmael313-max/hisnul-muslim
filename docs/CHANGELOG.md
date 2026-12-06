@@ -15,6 +15,13 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
 * **Chapter 1 (የጠዋትና የማታ ዚክር) now carries the printed text**: 23 of its 24 duas have the
   Amharic translation and the አነባበብ from the printed DAR AL-KHAIR edition, including the
   reference notes the book prints (ቲርሙዝይ, አቡዳውድ, ቡኻሪ…). Dua 82 is still our own translation.
+* **The ሶላት chapters now carry the printed text too** — ውዱእ, ወደ መስጊድ መግባትና መውጣት, አዛንና
+  መልሶ መስጠት, ኢስቲፍታሕ, ሩኩዕ, ከሩኩዕ መነሳት, ሱጁድ, በሁለቱ ሱጁዶች መካከል, ተሸሁድ, ሰላዋት, ከሰላም
+  በፊት የሚደረግ ዱዓ, የዊትር ቁኑትና ከዊትር በኋላ — 40 duas in 12 chapters, with translation and
+  አነባበብ. The ሰላዋት/ተስቢሕ virtue chapters (107, 130 — 17 duas) and the refuge dua of chapter
+  128 came in the same batch, worded as the book prints them. 64 duas got new wording and 49 got
+  a new pronunciation, so **72 of 267** duas now show a pronunciation and **87** carry the wording
+  of the printed edition.
 * `tools/validate_asset.py` also rejects pasted line-break backslashes and emoji in text.
 
 ### Changed

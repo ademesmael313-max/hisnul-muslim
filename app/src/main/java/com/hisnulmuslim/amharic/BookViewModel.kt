@@ -72,6 +72,8 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setShowTranslation(show: Boolean) = viewModelScope.launch { settingsStore.setShowTranslation(show) }
 
+    fun setShowTransliteration(show: Boolean) = viewModelScope.launch { settingsStore.setShowTransliteration(show) }
+
     fun toggleFavorite(duaId: Int) = viewModelScope.launch { settingsStore.toggleFavorite(duaId) }
 
     fun clearFavorites() = viewModelScope.launch { settingsStore.clearFavorites() }

@@ -16,7 +16,10 @@ class DuaBookParserTest {
             {"id": 2, "title": "ሁለተኛ", "categoryId": "a", "order": 2,
              "duas": [{"id": 20, "arabic": "ا", "amharic": "ሁለት", "repeat": 3}]},
             {"id": 1, "title": "አንደኛ", "categoryId": "a", "order": 1,
-             "duas": [{"id": 10, "arabic": "", "amharic": "አንድ"}]}
+             "duas": [{"id": 10, "arabic": "", "amharic": "አንድ"}]},
+            {"id": 3, "title": "ሦስተኛ", "categoryId": "a", "order": 3,
+             "duas": [{"id": 30, "arabic": "ب", "amharic": "ሶስት",
+                       "transliteration": "ቢስሚላሂ"}]}
           ]
         }
     """.trimIndent()
@@ -35,6 +38,23 @@ class DuaBookParserTest {
         assertEquals("ሁለተኛ", dua.chapterTitle)
         assertEquals("a", dua.categoryId)
         assertEquals(3, dua.repeat)
+    }
+
+    @Test
+    fun readsOptionalTransliteration() {
+        val book = DuaBookParser.parse(json)
+        assertEquals("ቢስሚላሂ", book.allDuas.first { it.id == 30 }.transliteration)
+        assertEquals("", book.allDuas.first { it.id == 10 }.transliteration)
+    }
+
+    @Test
+    fun shareTextKeepsTransliterationBetweenArabicAndTranslation() {
+        val book = DuaBookParser.parse(json)
+        val shared = book.allDuas.first { it.id == 30 }.shareText()
+        val arabic = shared.indexOf('ب')
+        val pronunciation = shared.indexOf("ቢስሚላሂ")
+        val translation = shared.indexOf("ሶስት")
+        assertTrue(arabic >= 0 && pronunciation > arabic && translation > pronunciation)
     }
 
     @Test
@@ -75,6 +95,10 @@ class DuaBookParserTest {
         assertTrue("expected at least 260 duas", book.allDuas.size >= 260)
         assertTrue("expected categories", book.categories.isNotEmpty())
         assertTrue("every dua needs Amharic", book.allDuas.all { it.amharic.isNotBlank() })
+        assertTrue(
+            "transliterations must be Ethiopic",
+            book.allDuas.all { it.transliteration.isEmpty() || it.transliteration.any { c -> c in '\u1200'..'\u137F' } },
+        )
         assertEquals(
             "dua ids must be unique",
             book.allDuas.size,

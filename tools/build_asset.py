@@ -19,6 +19,17 @@ DEFAULT_SOURCE = TOOLS / "source" / "en.json"
 OUT = TOOLS.parent / "app" / "src" / "main" / "assets" / "data" / "hisnul_muslim_am.json"
 
 
+def load_transliteration() -> dict[str, str]:
+    """Optional Amharic-script pronunciation of the Arabic (tools/translations/transliteration.json).
+
+    Only the duas that have one get the extra field, so the asset stays small.
+    """
+    path = TOOLS / "translations" / "transliteration.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_translations() -> tuple[dict, dict]:
     titles = json.loads((TOOLS / "translations" / "chapters.json").read_text(encoding="utf-8"))
     duas: dict[str, str] = {}
@@ -50,6 +61,7 @@ def main() -> None:
         )
     source = json.loads(source_path.read_text(encoding="utf-8-sig"))["English"]
     titles, amharic = load_translations()
+    transliteration = load_transliteration()
     categories = json.loads((TOOLS / "categories.json").read_text(encoding="utf-8"))
 
     by_id = {str(ch["ID"]): ch for ch in source}
@@ -67,12 +79,16 @@ def main() -> None:
                 if not text:                        # no Amharic translation -> never ship a silent gap
                     missing.append(did)
                     continue
-                duas.append({
+                dua = {
                     "id": int(did),
                     "arabic": arabic,
                     "amharic": text,
                     "repeat": int(entry.get("REPEAT") or 1),
-                })
+                }
+                pronunciation = transliteration.get(did, "").strip()
+                if pronunciation:
+                    dua["transliteration"] = pronunciation
+                duas.append(dua)
             if not duas:
                 continue
             used_ids.add(cid)
@@ -107,7 +123,10 @@ def main() -> None:
     unknown = sorted(set(amharic) - {str(d['id']) for c in chapters for d in c['duas']}, key=int)
     leftover = sorted(set(amharic) - {str(d['ID']) for ch in source for d in ch.get('TEXT', [])}, key=int)
     print(f"translations not used: {leftover}")
+    print(f"duas with transliteration: {sum(1 for c in chapters for d in c['duas'] if 'transliteration' in d)}")
     assert not unknown  # every translation reached the asset
+    stray = sorted(set(transliteration) - {str(d['id']) for c in chapters for d in c['duas']}, key=int)
+    assert not stray, f"transliteration for unknown duas: {stray}"
 
 
 if __name__ == "__main__":

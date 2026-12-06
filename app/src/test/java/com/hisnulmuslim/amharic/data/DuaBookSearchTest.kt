@@ -6,11 +6,12 @@ import org.junit.Test
 
 class DuaBookSearchTest {
 
-    private fun dua(id: Int, arabic: String, amharic: String) =
+    private fun dua(id: Int, arabic: String, amharic: String, transliteration: String = "") =
         Dua(
             id = id,
             arabic = arabic,
             amharic = amharic,
+            transliteration = transliteration,
             repeat = 1,
             chapterId = 1,
             chapterTitle = "የጠዋት ዚክር",
@@ -29,6 +30,7 @@ class DuaBookSearchTest {
                     dua(1, "بِسْمِ اللَّهِ", "በአላህ ስም"),
                     dua(2, "الْحَمْدُ لِلَّهِ", "ምስጋና ለአላህ"),
                     dua(3, "أَعُوذُ بِاللَّهِ", "በአላህ እጠበቃለሁ"),
+                    dua(4, "سُبْحَانَ", "ጥብቅ አወደሰው", transliteration = "ሱብሐነልላሂ"),
                 ),
             )
         ),
@@ -47,6 +49,11 @@ class DuaBookSearchTest {
     @Test
     fun recognisesAlefVariants() {
         assertEquals(listOf(3), book.search("اعوذ").map { it.id })
+    }
+
+    @Test
+    fun findsTransliteration() {
+        assertEquals(listOf(4), book.search("ሱብሐነ").map { it.id })
     }
 
     @Test

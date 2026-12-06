@@ -33,6 +33,7 @@ def main() -> int:
 
     dua_ids: list[int] = []
     arabic_missing = []
+    transliterated = 0
     for chapter in chapters:
         check(chapter["categoryId"] in category_ids, f"chapter {chapter['id']} has unknown category")
         check(bool(chapter.get("title")), f"chapter {chapter['id']} has no title")
@@ -43,6 +44,13 @@ def main() -> int:
             check(dua["repeat"] >= 1, f"dua {dua['id']} has invalid repeat count")
             if not dua["arabic"].strip():
                 arabic_missing.append(dua["id"])
+            pronunciation = dua.get("transliteration", "").strip()
+            if pronunciation:
+                transliterated += 1
+                check(
+                    bool(re.search(r"[\u1200-\u137F]", pronunciation)),
+                    f"dua {dua['id']} transliteration is not in Ethiopic script",
+                )
             # guard against stray Latin placeholder text in the translation
             check(
                 not re.search(r"\b(TODO|TBD|FIXME|palms)\b", dua["amharic"]),
@@ -55,6 +63,7 @@ def main() -> int:
     print(f"categories: {len(categories)}")
     print(f"duas     : {len(dua_ids)}")
     print(f"without Arabic (narration-only entries): {arabic_missing}")
+    print(f"with transliteration: {transliterated}")
 
     if problems:
         print("\nFAILED:")

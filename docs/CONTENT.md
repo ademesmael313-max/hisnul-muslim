@@ -98,6 +98,21 @@ importer and runs in CI.
 > Only import text you own or are licensed to use. Copying the translation out of somebody
 > else's published app (for example by extracting its APK) is a copyright problem.
 
+### Pronunciation (አነባበብ)
+
+Some printed editions put an Amharic-script reading of the Arabic under the translation. Those
+go in `tools/translations/transliteration.json`, keyed by dua id, and are merged into the asset
+as an optional `transliteration` field:
+
+```json
+{ "75": "አልሏሁ ላኢላህ ኢልላ ሁወል ሐይዩል ቀይዩም፣ …" }
+```
+
+* Only duas listed there get the field, so it can be filled in chapter by chapter.
+* The text must be Ethiopic script — `tools/validate_asset.py` fails the build otherwise.
+* Readers can hide it in *Configurations → ንባብ → የአነባበብ ጽሑፍ አሳይ*; it is searched along with
+  the translation and copied/shared between the Arabic and the Amharic.
+
 ### Working from a scanned book
 
 A PDF made of page images has no text layer — `python3 tools/import_translation.py book.pdf`

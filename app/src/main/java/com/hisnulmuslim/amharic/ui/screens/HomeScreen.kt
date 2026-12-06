@@ -67,6 +67,7 @@ import com.hisnulmuslim.amharic.ui.components.CategoryCard
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.EmptyState
+import com.hisnulmuslim.amharic.ui.components.EntranceGate
 import com.hisnulmuslim.amharic.ui.components.HeaderIcon
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
@@ -74,6 +75,7 @@ import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
 import com.hisnulmuslim.amharic.ui.components.pressable
+import com.hisnulmuslim.amharic.ui.components.rememberEntranceGate
 import com.hisnulmuslim.amharic.ui.theme.GoldBright
 import com.hisnulmuslim.amharic.ui.theme.GoldHairline
 import com.hisnulmuslim.amharic.ui.theme.arabicTextStyle
@@ -97,6 +99,8 @@ fun HomeScreen(
     onOpenTasbih: () -> Unit,
 ) {
     val sidePadding = contentSidePadding()
+    // Item state dies with the lazy item, so entrances are gated per screen.
+    val entranceGate = rememberEntranceGate()
     var query by rememberSaveable { mutableStateOf("") }
 
     val results = remember(query) { book.search(query) }
@@ -154,7 +158,12 @@ fun HomeScreen(
                 SearchField(
                     query = query,
                     onQueryChange = { query = it },
-                    modifier = Modifier.entrance(delayMillis = 40, distance = 22f),
+                    modifier = Modifier.entrance(
+                        gate = entranceGate,
+                        key = "search",
+                        delayMillis = 40,
+                        distance = 22f,
+                    ),
                 )
             }
 
@@ -164,6 +173,7 @@ fun HomeScreen(
                         DuaOfTheDayCard(
                             dua = duaOfTheDay,
                             book = book,
+                            entranceGate = entranceGate,
                             isFavorite = settings.favorites.contains(duaOfTheDay.id),
                             onClick = { onOpenChapter(duaOfTheDay.chapterId) },
                             onToggleFavorite = { onToggleFavorite(duaOfTheDay.id) },
@@ -177,7 +187,12 @@ fun HomeScreen(
                         trailing = stringResource(R.string.categories_count, book.categories.size),
                         modifier = Modifier
                             .padding(top = 4.dp)
-                            .entrance(delayMillis = 120, distance = 18f),
+                            .entrance(
+                                gate = entranceGate,
+                                key = "categories-title",
+                                delayMillis = 120,
+                                distance = 18f,
+                            ),
                     )
                 }
 
@@ -368,6 +383,7 @@ private fun ChapterGroup(
 private fun DuaOfTheDayCard(
     dua: Dua,
     book: DuaBook,
+    entranceGate: EntranceGate,
     isFavorite: Boolean,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -380,7 +396,12 @@ private fun DuaOfTheDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .entrance(delayMillis = 80, distance = 30f)
+            .entrance(
+                gate = entranceGate,
+                key = "daily",
+                delayMillis = 80,
+                distance = 30f,
+            )
             .clip(shape)
             .background(Brush.linearGradient(heroGradient(light)))
             .pressable(interaction, scale = 0.985f)

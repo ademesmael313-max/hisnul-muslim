@@ -30,12 +30,14 @@ import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
 import com.hisnulmuslim.amharic.ui.components.EmptyState
+import com.hisnulmuslim.amharic.ui.components.EntranceGate
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.categoryIcon
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
+import com.hisnulmuslim.amharic.ui.components.rememberEntranceGate
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
@@ -48,6 +50,8 @@ fun CategoryScreen(
     onOpenChapter: (Int) -> Unit,
 ) {
     val sidePadding = contentSidePadding()
+    // The hero sits in a lazy item, so its entrance is gated by the screen.
+    val entranceGate = rememberEntranceGate()
     val chapters = book.chaptersOf(category.id)
     val duas = chapters.sumOf { it.duas.size }
     val light = isLightTheme()
@@ -77,6 +81,7 @@ fun CategoryScreen(
             item(key = "header") {
                 CategoryHero(
                     category = category,
+                    entranceGate = entranceGate,
                     accent = accent,
                     container = container,
                     chapters = chapters.size,
@@ -137,6 +142,7 @@ fun CategoryScreen(
 @Composable
 private fun CategoryHero(
     category: Category,
+    entranceGate: EntranceGate,
     accent: Color,
     container: Color,
     chapters: Int,
@@ -147,7 +153,12 @@ private fun CategoryHero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .entrance(delayMillis = 40, distance = 26f)
+            .entrance(
+                gate = entranceGate,
+                key = "hero",
+                delayMillis = 40,
+                distance = 26f,
+            )
             .clip(shape)
             .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.55f))))
             .border(1.dp, accent.copy(alpha = 0.18f), shape),

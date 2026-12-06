@@ -8,12 +8,13 @@
     <string name="search_hint">በአማርኛ ወይም በዐረብኛ ፈልግ…</string>
     <string name="dua_of_the_day">የዕለቱ ዱዓ</string>
     <string name="categories">ምድቦች</string>
+    <string name="categories_count">%1$d ምድብ</string>
     <string name="all_chapters">ሁሉም ምዕራፎች</string>
     <string name="chapters_count">%1$d ምዕራፍ · %2$d ዱዓ</string>
     <string name="search_results">የፍለጋ ውጤቶች</string>
     <string name="no_results">ምንም አልተገኘም</string>
-    <string name="no_results_hint">ሌላ ቃል ፈልግ ወይም ምድብ ቀይር።</string>
-    <string name="clear_search">ፍለጋን አጽዳ</string>
+    <string name="no_results_hint">ሌላ ቃል ይፈልጉ ወይም ሌላ ምድብ ይክፈቱ።</string>
+    <string name="clear_search">ፍለጋውን አጽዳ</string>
 
     <!-- Chapter -->
     <string name="previous_chapter">ቀዳሚ</string>
@@ -28,8 +29,8 @@
 
     <!-- Favorites -->
     <string name="favorites">ተወዳጆች</string>
-    <string name="favorites_empty">እስካሁን ምንም አልመረጥክም።</string>
-    <string name="favorites_empty_hint">ዱዓ ላይ ያለውን የልብ ምልክት በመንካት ተወዳጅ አድርገው።</string>
+    <string name="favorites_empty">እስካሁን ምንም አልመረጡም።</string>
+    <string name="favorites_empty_hint">በዱዓው ላይ ያለውን የመያዣ ምልክት በመንካት ወደ ተወዳጆች ይጨምሩ።</string>
 
     <!-- Settings -->
     <string name="settings">ቅንብሮች</string>
@@ -50,15 +51,15 @@
     <string name="reset_all_counters">ሁሉንም ቆጣሪዎች አጽዳ</string>
     <string name="clear_favorites">ተወዳጆችን አጽዳ</string>
     <string name="about_app">ስለ መተግበሪያው</string>
-    <string name="offline_note">መተግበሪያው ሙሉ በሙሉ ከመስመር ውጪ ይሠራል። ምንም ፈቃድ አይጠይቅም።</string>
+    <string name="offline_note">መተግበሪያው ሙሉ በሙሉ ከመስመር ውጭ ይሠራል። ምንም ፈቃድ አይጠይቅም።</string>
 
     <!-- About -->
     <string name="about_title">ስለ መተግበሪያው</string>
     <string name="about_book">ስለ መጽሐፉ</string>
     <string name="about_book_body">ሂስኑል ሙስሊም (የሙስሊሙ ምሽግ) በሰዒድ ቢን ዓሊ ቢን ወህፍ አል-ቀህጣኒ የተዘጋጀ የዕለት ተዕለት ዱዓዎችና ዚክሮች ስብስብ ነው። መጽሐፉ ከቁርአንና ከትክክለኛው ሱና የተወሱ ዱዓዎችን በምዕራፍ ያሰባስባል።</string>
     <string name="about_content">ስለ ይዘቱ</string>
-    <string name="about_content_body">በዚህ መተግበሪያ ውስጥ 132 ምዕራፍና 267 ዱዓ አሉ። የዐረብኛው ጽሑፍ ከሂስኑል ሙስሊም ምንጭ የተወሰደ ሲሆን፣ የአማርኛ ትርጉሙ ትርጉም-ተኮር ነው። ትርጉሙ ረቂቅ ሊሆን ስለሚችል ለንባብና ለመረዳት ያገለግላል፤ የመጨረሻው ማጣቀሻ የዐረብኛው ጽሑፍ ነው።</string>
-    <string name="about_privacy">ብስቲና</string>
+    <string name="about_content_body">በዚህ መተግበሪያ ውስጥ 132 ምዕራፍ፣ 267 ዱዓና 14 ምድብ አሉ። የዐረብኛው ጽሑፍ ከሂስኑል ሙስሊም ምንጭ የተወሰደ ሲሆን፣ የአማርኛ ትርጉሙ ትርጉም-ተኮር ነው። ትርጉሙ ሊሳሳት ስለሚችል ለንባብና ለመረዳት ያገለግላል፤ የመጨረሻው ማጣቀሻ የዐረብኛው ጽሑፍ ነው።</string>
+    <string name="about_privacy">ግላዊነት</string>
     <string name="about_privacy_body">መተግበሪያው ምንም ዓይነት መረጃ አይሰበስብም፤ ኢንተርኔት አይጠቀምም። ተወዳጆችና ቅንብሮች በስልኩ ላይ ብቻ ይቀመጣሉ።</string>
     <string name="about_credits">ምስጋና</string>
     <string name="about_credits_body">የአማርኛ ፊደል፦ Noto Sans Ethiopic (SIL Open Font License 1.1)። የዐረብኛ ጽሑፍ ምንጭ፦ hisnmuslim.com የዱዓ ውሂብ ስብስብ።</string>
@@ -67,16 +68,21 @@
     <!-- Tasbih -->
     <string name="tasbih">ተስቢሕ ቆጣሪ</string>
     <string name="tasbih_reset">አጽዳ</string>
-    <string name="tasbih_completed">ዒላማው ተሳክቷል</string>
-    <string name="tasbih_hint">በክብው ላይ በመንካት ይቁጠሩ</string>
+    <string name="tasbih_completed">የተቀመጠው ቁጥር ተሞልቷል</string>
+    <string name="tasbih_hint">በክቡ ላይ በመንካት ይቁጠሩ</string>
     <string name="tasbih_phrase">ሱብሐናላህ</string>
 
     <!-- Common -->
     <string name="back">ተመለስ</string>
     <string name="chapter_not_found">ምዕራፉ አልተገኘም</string>
+    <string name="chapter_not_found_body">ይህ ምዕራፍ በመጽሐፉ ውስጥ አልተገኘም። ተመልሰው ከዝርዝሩ ይምረጡት።</string>
+    <string name="category_not_found">ምድቡ አልተገኘም</string>
+    <string name="category_not_found_body">ይህ ምድብ በመጽሐፉ ውስጥ አልተገኘም። ተመልሰው ከዝርዝሩ ይምረጡት።</string>
+    <string name="category_empty">በዚህ ምድብ ውስጥ ምዕራፍ የለም</string>
+    <string name="category_empty_hint">ሌላ ምድብ ይክፈቱ ወይም በፍለጋ ይፈልጉ።</string>
     <string name="duas_count">%1$d ዱዓ</string>
     <string name="load_error_title">መጽሐፉን መክፈት አልተቻለም</string>
-    <string name="load_error_body">የመተግበሪያውን ውሂብ ማንበብ አልተቻለም። እንደገና ሞክር፤ ካልተሳካ መተግበሪያውን ደግመህ ጫን።</string>
+    <string name="load_error_body">የመተግበሪያውን ውሂብ ማንበብ አልተቻለም። እንደገና ይሞክሩ፤ ካልተሳካ መተግበሪያውን ደግመው ይጫኑ።</string>
     <string name="retry">እንደገና ሞክር</string>
     <string name="loading">በመጫን ላይ…</string>
     <string name="confirm">አረጋግጥ</string>

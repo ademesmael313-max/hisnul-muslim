@@ -1,16 +1,9 @@
 package com.hisnulmuslim.amharic.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -25,7 +18,9 @@ import com.hisnulmuslim.amharic.data.AppSettings
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ErrorScreen
 import com.hisnulmuslim.amharic.ui.components.LoadingScreen
+import com.hisnulmuslim.amharic.ui.components.MessageScreen
 import com.hisnulmuslim.amharic.ui.screens.AboutScreen
+import com.hisnulmuslim.amharic.ui.screens.CategoryScreen
 import com.hisnulmuslim.amharic.ui.screens.ChapterScreen
 import com.hisnulmuslim.amharic.ui.screens.FavoritesScreen
 import com.hisnulmuslim.amharic.ui.screens.HomeScreen
@@ -35,11 +30,14 @@ import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 
 private object Routes {
     const val HOME = "home"
+    const val CATEGORY = "category/{categoryId}"
     const val CHAPTER = "chapter/{chapterId}"
     const val FAVORITES = "favorites"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val TASBIH = "tasbih"
+
+    fun category(id: String) = "category/$id"
 
     fun chapter(id: Int) = "chapter/$id"
 }
@@ -91,6 +89,7 @@ private fun AppNavigation(
                 settings = settings,
                 duaOfTheDay = book.allDuas.firstOrNull { it.id == viewModel.duaOfTheDayId },
                 onOpenChapter = { navController.navigate(Routes.chapter(it)) },
+                onOpenCategory = { navController.navigate(Routes.category(it)) },
                 onToggleFavorite = viewModel::toggleFavorite,
                 onCount = { viewModel.incrementCounter(it.id, it.repeat) },
                 onResetCount = viewModel::resetCounter,
@@ -101,24 +100,41 @@ private fun AppNavigation(
         }
 
         composable(
+            route = Routes.CATEGORY,
+            arguments = listOf(navArgument("categoryId") { type = NavType.StringType }),
+        ) { entry ->
+            val categoryId = entry.arguments?.getString("categoryId").orEmpty()
+            val category = book.category(categoryId)
+            if (category == null) {
+                MessageScreen(
+                    title = stringResource(R.string.category_not_found),
+                    body = stringResource(R.string.category_not_found_body),
+                    actionLabel = stringResource(R.string.back),
+                    onAction = { navController.popBackStack() },
+                )
+            } else {
+                CategoryScreen(
+                    book = book,
+                    category = category,
+                    onBack = { navController.popBackStack() },
+                    onOpenChapter = { navController.navigate(Routes.chapter(it)) },
+                )
+            }
+        }
+
+        composable(
             route = Routes.CHAPTER,
             arguments = listOf(navArgument("chapterId") { type = NavType.IntType }),
         ) { entry ->
             val chapterId = entry.arguments?.getInt("chapterId") ?: 0
             val chapter = book.chapter(chapterId)
             if (chapter == null) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.chapter_not_found),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-                }
+                MessageScreen(
+                    title = stringResource(R.string.chapter_not_found),
+                    body = stringResource(R.string.chapter_not_found_body),
+                    actionLabel = stringResource(R.string.back),
+                    onAction = { navController.popBackStack() },
+                )
             } else {
                 ChapterScreen(
                     book = book,

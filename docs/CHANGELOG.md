@@ -5,6 +5,13 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
 ## 1.2.0 — unreleased
 
 ### Added
+* **Modern home screen**: a gradient dua-of-the-day hero with the book's totals, a colour-coded
+  category grid, chapters grouped under their category heading, and rounded, softly bordered
+  dua cards with tonal copy/share buttons.
+* **Category browsing**: every category now has its own screen (icon, description, chapter list),
+  reached by tapping its card. The 30-chapter "social" group was split into **ማህበራዊ ስነ-ምግባር**,
+  **ምስጋናና ደስታ** and **ጥበቃና ምልክቶች**, and the body-pain dua (chapter 124) moved to **ሕመምና ሞት**,
+  giving 14 categories instead of 12.
 * **አነባበብ (pronunciation) for duas**: a dua may now carry an Amharic-script reading of the
   Arabic, shown between the Arabic and the translation, with its own on/off switch in
   *Configurations → ንባብ*. It is also searchable and included when a dua is copied or shared.
@@ -29,6 +36,11 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   travel with it (see the PR).
 
 ### Changed
+* Amharic copy fixes: the privacy heading read **ብስቲና** (now **ግላዊነት**), the favourites hint
+  pointed at a heart although the icon is a bookmark, "በክብው ላይ" is now "በክቡ ላይ", and
+  "ከመስመር ውጪ", "ህመም" and "ስነምግባር" were corrected to "ከመስመር ውጭ", "ሕመም" and "ስነ-ምግባር".
+  The empty, search, load-error and missing-chapter messages now share one polite, consistent
+  wording and a single icon-led message layout.
 * The Amharic of the duas supplied so far was replaced by the wording of the printed edition,
   so the app matches the book the readers hold. Text was kept verbatim — typos included — and
   the suspicious spots are listed in the PR.

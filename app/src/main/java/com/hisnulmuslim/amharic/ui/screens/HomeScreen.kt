@@ -1,7 +1,9 @@
 package com.hisnulmuslim.amharic.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,10 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Clear
@@ -30,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -41,11 +47,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.data.AppSettings
+import com.hisnulmuslim.amharic.data.Category
 import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
@@ -63,6 +73,7 @@ fun HomeScreen(
     settings: AppSettings,
     duaOfTheDay: Dua?,
     onOpenChapter: (Int) -> Unit,
+    onOpenCategory: (String) -> Unit,
     onToggleFavorite: (Int) -> Unit,
     onCount: (Dua) -> Unit,
     onResetCount: (Int) -> Unit,
@@ -72,14 +83,15 @@ fun HomeScreen(
 ) {
     val sidePadding = contentSidePadding()
     var query by rememberSaveable { mutableStateOf("") }
-    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
 
     val results = remember(query) { book.search(query) }
-    val chapters = remember(selectedCategory) {
-        selectedCategory?.let { book.chaptersOf(it) } ?: book.chapters
+    val grouped = remember(book) {
+        book.categories
+            .map { category -> category to book.chaptersOf(category.id) }
+            .filter { (_, chapters) -> chapters.isNotEmpty() }
     }
-    val chapterCountByCategory = remember {
-        book.categories.associate { category -> category.id to book.chaptersOf(category.id).size }
+    val accentIndex = remember(book) {
+        book.categories.mapIndexed { index, category -> category.id to index }.toMap()
     }
 
     Scaffold(
@@ -158,7 +170,7 @@ fun HomeScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                 )
             }
 
@@ -167,6 +179,7 @@ fun HomeScreen(
                     item(key = "daily") {
                         DuaOfTheDayCard(
                             dua = duaOfTheDay,
+                            book = book,
                             isFavorite = settings.favorites.contains(duaOfTheDay.id),
                             onClick = { onOpenChapter(duaOfTheDay.chapterId) },
                             onToggleFavorite = { onToggleFavorite(duaOfTheDay.id) },
@@ -177,24 +190,25 @@ fun HomeScreen(
                 item(key = "categories-title") {
                     SectionHeader(
                         title = stringResource(R.string.categories),
+                        trailing = stringResource(R.string.categories_count, book.categories.size),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
 
                 items(
                     items = book.categories.chunked(2),
-                    key = { row -> row.joinToString("-") { it.id.toString() } },
+                    key = { row -> row.joinToString("-") { it.id } },
                 ) { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
                         row.forEach { category ->
                             CategoryCard(
                                 category = category,
-                                chapterCount = chapterCountByCategory[category.id] ?: 0,
-                                selected = selectedCategory == category.id,
-                                onClick = {
-                                    selectedCategory =
-                                        if (selectedCategory == category.id) null else category.id
-                                },
+                                chapterCount = book.chaptersOf(category.id).size,
+                                accentIndex = accentIndex[category.id] ?: 0,
+                                onClick = { onOpenCategory(category.id) },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -204,28 +218,19 @@ fun HomeScreen(
 
                 item(key = "chapters-title") {
                     SectionHeader(
-                        title = if (selectedCategory == null) {
-                            stringResource(R.string.all_chapters)
-                        } else {
-                            book.category(selectedCategory!!)?.title ?: ""
-                        },
+                        title = stringResource(R.string.all_chapters),
                         trailing = stringResource(
                             R.string.chapters_count,
-                            chapters.size,
-                            chapters.sumOf { it.duas.size },
+                            book.chapters.size,
+                            book.allDuas.size,
                         ),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
 
-                items(items = chapters, key = { chapter: Chapter -> "chapter-${chapter.id}" }) { chapter ->
-                    Column {
-                        ChapterRow(
-                            chapter = chapter,
-                            categoryTitle = book.category(chapter.categoryId)?.title ?: "",
-                            onClick = { onOpenChapter(chapter.id) },
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                grouped.forEach { (category, chapters) ->
+                    item(key = "group-${category.id}") {
+                        ChapterGroup(category = category, chapters = chapters, onOpenChapter = onOpenChapter)
                     }
                 }
             } else {
@@ -241,6 +246,7 @@ fun HomeScreen(
                         EmptyState(
                             title = stringResource(R.string.no_results),
                             hint = stringResource(R.string.no_results_hint),
+                            icon = Icons.Filled.Search,
                         )
                     }
                 } else {
@@ -262,64 +268,137 @@ fun HomeScreen(
     }
 }
 
+/** A category heading followed by one card holding all of its chapters. */
+@Composable
+private fun ChapterGroup(
+    category: Category,
+    chapters: List<Chapter>,
+    onOpenChapter: (Int) -> Unit,
+) {
+    Column {
+        SectionHeader(
+            title = category.title,
+            trailing = stringResource(R.string.chapters_count, chapters.size, chapters.sumOf { it.duas.size }),
+            modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+        )
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column {
+                chapters.forEachIndexed { index, chapter ->
+                    ChapterRow(
+                        chapter = chapter,
+                        categoryTitle = category.title,
+                        onClick = { onOpenChapter(chapter.id) },
+                    )
+                    if (index != chapters.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 70.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun DuaOfTheDayCard(
     dua: Dua,
+    book: DuaBook,
     isFavorite: Boolean,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
-    Card(
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
-        Column(Modifier.padding(18.dp)) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                    ),
+                ),
+        )
+        Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.dua_of_the_day),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                    color = onPrimary.copy(alpha = 0.9f),
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                         contentDescription = stringResource(
                             if (isFavorite) R.string.favorite_remove else R.string.favorite_add
                         ),
-                        tint = MaterialTheme.colorScheme.onPrimary.copy(
-                            alpha = if (isFavorite) 1f else 0.75f
-                        ),
+                        tint = onPrimary.copy(alpha = if (isFavorite) 1f else 0.75f),
                         modifier = Modifier.size(18.dp),
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = dua.chapterTitle,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = onPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = dua.amharic,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
-                maxLines = 4,
+                color = onPrimary.copy(alpha = 0.92f),
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatPill("${book.chapters.size} ምዕራፍ")
+                StatPill("${book.allDuas.size} ዱዓ")
+                StatPill("${book.categories.size} ምድብ")
+            }
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = "ንበብ →",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = onPrimary,
             )
         }
+    }
+}
+
+@Composable
+private fun StatPill(text: String) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }

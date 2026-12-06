@@ -23,7 +23,7 @@ startup:
 }
 ```
 
-Coverage: **132 chapters, 267 duas, 12 categories.** Dua id `267` is a narration about
+Coverage: **132 chapters, 267 duas, 14 categories.** Dua id `267` is a narration about
 etiquette and therefore has no Arabic text in the source; the app hides the Arabic block
 for entries like that automatically.
 

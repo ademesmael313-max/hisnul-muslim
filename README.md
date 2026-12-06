@@ -32,7 +32,7 @@ Android 7.0 (API 24) or newer is required. The app works fully offline.
 | | |
 |---|---|
 | **Content** | 132 chapters · 267 duas · Arabic text + Amharic meaning |
-| **Categories** | 12 themed groups (morning/evening, prayer, travel, Ḥajj, illness, food, social etiquette…) |
+| **Categories** | 14 themed groups (morning/evening, prayer, travel, Ḥajj, illness, food, gratitude, protection, social etiquette…), browsable one screen per category |
 | **Search** | Amharic, Arabic (diacritic-insensitive: works without harakāt) and chapter titles |
 | **Reading** | Adjustable Arabic & Amharic font sizes, show/hide Arabic or translation |
 | **Dhikr tools** | Per-dua tap counter (respects the "repeat 3×/33×/100×" counts) and a standalone tasbīḥ counter |
@@ -117,7 +117,7 @@ next to a release install.
 │   ├── source/en.json          English/Arabic dataset the asset is generated from
 │   ├── translations/           chapter titles + Amharic text of every dua
 │   ├── import_translation.py   align an external Amharic file to the book
-│   ├── categories.json         the 12 categories and their chapter mapping
+│   ├── categories.json         the 14 categories and their chapter mapping
 │   ├── build_asset.py          merges Arabic source + translations → asset JSON
 │   └── validate_asset.py       CI gate: structure, gaps, placeholders
 ├── app/src/test/               JVM unit tests (JSON parser, search, bundled asset)

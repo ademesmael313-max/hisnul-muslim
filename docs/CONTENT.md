@@ -116,7 +116,9 @@ as an optional `transliteration` field:
 Current coverage: **185 of 267** duas have a pronunciation. The wording of the printed edition has
 been imported in four batches — chapter 1 of the book, the ሶላት and virtue chapters, the ዚክር
 chapters, and now the chapters from *ከሰላት ቡሃላ* up to *ዕዳ* (135 duas in 89 chapters); the chapters in
-the table below are done, the rest still carry our own translation. Chapters completed so far:
+the table below are done, the rest still carry our own translation —
+[`printed-coverage.md`](printed-coverage.md) lists the 45 duas that are still ours. Chapters
+completed so far:
 
 | Chapters | Duas | What |
 | --- | --- | --- |

@@ -56,6 +56,10 @@ jobs:
           sys.exit(0 if total > 0 and failures == 0 else 1)
           PY
 
+      - name: Summarise screenshots
+        if: always()
+        run: python3 tools/ci_screenshot_summary.py
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,5 +1,6 @@
 package com.hisnulmuslim.amharic
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -31,10 +32,11 @@ import java.util.Locale
  * `@Preview` set: these are the states only reachable by scrolling or typing,
  * plus the frozen headers that a static preview cannot really show.
  *
- * The CI script reruns this class with the system font scale at 1.3× and 2.0×,
- * so the large-text layouts get captured by the same code. Each PNG is named
- * `<state>-<scale>x.png` in the app's external files `screenshots` dir, which
- * the workflow pulls and uploads.
+ * The CI script reruns this class with the system font scale at 1.3× and 2.0×
+ * and again with the emulator in night mode, so the large-text and dark-glass
+ * layouts get captured by the same code. Each PNG is named
+ * `<state>-<light|dark>-<scale>x.png` in the app's external files `screenshots`
+ * dir, which the workflow pulls and uploads.
  *
  * Screenshots are diagnostics, not assertions: a step that cannot reach its
  * screen is swallowed so the smoke tests keep their meaning, and whatever the
@@ -49,6 +51,18 @@ class ScreenshotTourTest {
     private val fontScale: String
         get() = String.format(Locale.US, "%.1f", rule.activity.resources.configuration.fontScale)
 
+    /**
+     * The app follows the system theme by default, so the configuration's night
+     * mode is what `HisnulApp` resolved; the name keeps light and dark passes
+     * from overwriting each other.
+     */
+    private val theme: String
+        get() {
+            val nightMode = rule.activity.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK
+            return if (nightMode == Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
+        }
+
     private fun awaitBook() {
         rule.waitUntil(timeoutMillis = 60_000) {
             rule.onAllNodesWithText("የዕለት ተዕለት ዱዓዎችና ዚክሮች").fetchSemanticsNodes().isNotEmpty()
@@ -60,7 +74,7 @@ class ScreenshotTourTest {
             val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
             val dir = InstrumentationRegistry.getInstrumentation()
                 .targetContext.getExternalFilesDir("screenshots") ?: return
-            File(dir, "$name-${fontScale}x.png").outputStream().use {
+            File(dir, "$name-$theme-${fontScale}x.png").outputStream().use {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }

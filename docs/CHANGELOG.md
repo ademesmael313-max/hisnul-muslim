@@ -52,6 +52,12 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   app now shows **185 of 267** pronunciations. Verbatim wording was kept, so a few known typos
   travel with it (see the PR).
 
+### Fixed
+* **System bar icons follow the app theme**: picking the dark or light theme in *Configurations*
+  now also sets the status and navigation bar icon appearance. Before, `enableEdgeToEdge()` only
+  followed the phone's system night mode, so the icons vanished whenever the in-app theme and the
+  system theme disagreed.
+
 ### Changed
 * Amharic copy fixes: the privacy heading read **ብስቲና** (now **ግላዊነት**), the favourites hint
   pointed at a heart although the icon is a bookmark, "በክብው ላይ" is now "በክቡ ላይ", and

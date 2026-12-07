@@ -1,5 +1,8 @@
 package com.hisnulmuslim.amharic.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,9 +11,14 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -62,6 +70,8 @@ fun HisnulApp(
         else -> isSystemInDarkTheme()
     }
 
+    SystemBarIcons(darkTheme = darkTheme)
+
     HisnulMuslimTheme(darkTheme = darkTheme) {
         when (val state = bookState) {
             is BookUiState.Loading -> LoadingScreen()
@@ -74,6 +84,35 @@ fun HisnulApp(
             )
         }
     }
+}
+
+/**
+ * Keeps the status and navigation bar icons legible when the in-app theme
+ * differs from the system one. `enableEdgeToEdge()` only looks at the system's
+ * night mode, so a user who picks the dark theme on a light phone would get
+ * dark icons over the dark backdrop (and the other way round).
+ */
+@Composable
+private fun SystemBarIcons(darkTheme: Boolean) {
+    if (LocalInspectionMode.current) return
+    val context = LocalContext.current
+    val view = LocalView.current
+    SideEffect {
+        val window = context.findActivity()?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
 }
 
 @Composable

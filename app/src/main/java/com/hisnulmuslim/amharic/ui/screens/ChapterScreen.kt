@@ -1,6 +1,5 @@
 package com.hisnulmuslim.amharic.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +20,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,6 +36,8 @@ import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.glass
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
 
 @Composable
 fun ChapterScreen(
@@ -48,6 +54,8 @@ fun ChapterScreen(
     val previous = book.chapters.getOrNull(index - 1)
     val next = book.chapters.getOrNull(index + 1)
     val sidePadding = contentSidePadding()
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -57,14 +65,14 @@ fun ChapterScreen(
                 kicker = (book.category(chapter.categoryId)?.title ?: "") + " · " +
                     stringResource(R.string.duas_count, chapter.duas.size),
                 onBack = onBack,
+                frosted = scrolled,
             )
         },
         bottomBar = {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                color = Color.Transparent,
+                modifier = Modifier.glass(
+                    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 ),
             ) {
                 Row(
@@ -105,7 +113,10 @@ fun ChapterScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBackdrop(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,

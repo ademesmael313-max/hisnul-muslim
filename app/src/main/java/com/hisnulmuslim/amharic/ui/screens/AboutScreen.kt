@@ -1,7 +1,7 @@
 package com.hisnulmuslim.amharic.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,6 +21,8 @@ import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.glass
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
 
 @Composable
 fun AboutScreen(
@@ -42,6 +42,7 @@ fun AboutScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .glassBackdrop()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = contentSidePadding(), vertical = 8.dp),
@@ -80,15 +81,10 @@ fun AboutScreen(
 
 @Composable
 private fun AboutBlock(title: String, body: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-        ),
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(22.dp)),
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(

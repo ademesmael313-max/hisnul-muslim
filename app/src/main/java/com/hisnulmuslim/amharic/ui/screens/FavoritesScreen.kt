@@ -6,9 +6,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -21,6 +25,7 @@ import com.hisnulmuslim.amharic.ui.components.EmptyState
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
 
 @Composable
 fun FavoritesScreen(
@@ -34,6 +39,8 @@ fun FavoritesScreen(
     val sidePadding = contentSidePadding()
     val favorites = book.allDuas.filter { settings.favorites.contains(it.id) }
     val byChapter = favorites.groupBy { it.chapterId }
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -46,11 +53,15 @@ fun FavoritesScreen(
                     stringResource(R.string.duas_count, favorites.size)
                 },
                 onBack = onBack,
+                frosted = scrolled,
             )
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBackdrop(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,

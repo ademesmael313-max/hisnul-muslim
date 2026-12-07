@@ -7,9 +7,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,8 +58,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WbCloudy
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,8 +73,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -143,11 +145,32 @@ fun ScreenHeader(
     kicker: String? = null,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** Frosts the bar once the content underneath starts to scroll. */
+    frosted: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    // Fade the glass in with the scroll so the bar is invisible at the top.
+    val frost by animateFloatAsState(
+        targetValue = if (frosted) 1f else 0f,
+        animationSpec = tween(240),
+        label = "header-frost",
+    )
+    val light = isLightTheme()
+    val spec = remember(light) { glassSpec(light) }
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .drawBehind {
+                if (frost > 0.01f) {
+                    drawRect(spec.fill, alpha = frost)
+                    drawRect(
+                        brush = spec.edge,
+                        topLeft = Offset(0f, size.height - 1f),
+                        size = Size(size.width, 1f),
+                        alpha = frost * 0.9f,
+                    )
+                }
+            }
             .statusBarsPadding()
             .padding(start = if (onBack == null) 20.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -157,8 +180,7 @@ fun ScreenHeader(
                 onClick = onBack,
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface),
+                    .glass(CircleShape),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -212,8 +234,7 @@ fun HeaderIcon(
     Box(
         modifier = modifier
             .size(42.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .glass(CircleShape)
             .pressable(interaction)
             .clickable(
                 interactionSource = interaction,
@@ -261,15 +282,15 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
         if (trailing != null) {
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+            Box(
+                modifier = Modifier
+                    .glass(CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 3.dp),
             ) {
                 Text(
                     text = trailing,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                 )
             }
         }
@@ -291,9 +312,7 @@ fun CategoryCard(
 
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.62f))))
-            .border(1.dp, accent.copy(alpha = 0.16f), shape)
+            .glass(shape, glow = accent)
             .pressable(interaction)
             .clickable(
                 interactionSource = interaction,
@@ -449,32 +468,55 @@ fun BookmarkButton(
     onToggle: () -> Unit,
 ) {
     val pop = remember { Animatable(1f) }
+    // A ring that expands once when the dua is bookmarked.
+    val burst = remember { Animatable(1f) }
     var initialised by remember { mutableStateOf(false) }
+    val ringColor = MaterialTheme.colorScheme.primary
     LaunchedEffect(isFavorite) {
         if (initialised) {
             pop.snapTo(0.72f)
             pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+            if (isFavorite) {
+                burst.snapTo(0f)
+                burst.animateTo(1f, tween(460))
+            }
         }
         initialised = true
     }
     IconButton(onClick = onToggle) {
-        Icon(
-            imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-            contentDescription = stringResource(
-                if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
-            ),
-            tint = if (isFavorite) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+        Box(
             modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer {
-                    scaleX = pop.value
-                    scaleY = pop.value
+                .size(34.dp)
+                .drawBehind {
+                    val p = burst.value
+                    if (p < 0.999f) {
+                        drawCircle(
+                            color = ringColor.copy(alpha = (1f - p) * 0.5f),
+                            radius = size.minDimension * (0.16f + 0.34f * p),
+                            style = Stroke(width = 1.5.dp.toPx()),
+                        )
+                    }
                 },
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                contentDescription = stringResource(
+                    if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+                ),
+                tint = if (isFavorite) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        scaleX = pop.value
+                        scaleY = pop.value
+                    },
+            )
+        }
     }
 }
 
@@ -591,17 +633,11 @@ fun DuaCard(
     val clipboard = LocalClipboardManager.current
     val copied = stringResource(R.string.copied)
 
-    Card(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(tween(260)),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-        ),
+            .animateContentSize(tween(260))
+            .glass(RoundedCornerShape(26.dp)),
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

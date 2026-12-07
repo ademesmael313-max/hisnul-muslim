@@ -5,16 +5,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,8 +38,12 @@ import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.categoryIcon
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.glass
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
+import com.hisnulmuslim.amharic.ui.components.glassEdge
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
 import com.hisnulmuslim.amharic.ui.components.rememberEntranceGate
+import com.hisnulmuslim.amharic.ui.components.sheenSweep
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
@@ -57,6 +63,8 @@ fun CategoryScreen(
     val light = isLightTheme()
     val accentIndex = book.categories.indexOfFirst { it.id == category.id }.coerceAtLeast(0)
     val (accent, container) = categoryAccent(accentIndex, light)
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -65,11 +73,15 @@ fun CategoryScreen(
                 title = category.title,
                 kicker = stringResource(R.string.categories),
                 onBack = onBack,
+                frosted = scrolled,
             )
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBackdrop(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
@@ -105,16 +117,10 @@ fun CategoryScreen(
                     )
                 }
                 item(key = "chapters") {
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        ),
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glass(RoundedCornerShape(24.dp)),
                     ) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             chapters.forEachIndexed { index, chapter: Chapter ->
@@ -159,9 +165,9 @@ private fun CategoryHero(
                 delayMillis = 40,
                 distance = 26f,
             )
-            .clip(shape)
             .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.55f))))
-            .border(1.dp, accent.copy(alpha = 0.18f), shape),
+            .glassEdge(shape)
+            .sheenSweep(gate = entranceGate, key = "hero-sheen", delayMillis = 460),
     ) {
         Box(
             Modifier

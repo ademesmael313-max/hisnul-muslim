@@ -1,8 +1,8 @@
 package com.hisnulmuslim.amharic.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -17,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -47,6 +45,8 @@ import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.glass
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
 import com.hisnulmuslim.amharic.data.AppSettings
 
 /** Destructive actions that ask for confirmation first. */
@@ -85,6 +85,7 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .glassBackdrop()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = contentSidePadding(), vertical = 12.dp),
@@ -206,18 +207,12 @@ fun SettingsScreen(
                 }
             }
 
-            Card(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .entrance(delayMillis = 190, distance = 22f)
+                    .glass(RoundedCornerShape(22.dp))
                     .clickable(onClick = onOpenAbout),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                ),
             ) {
                 Row(
                     modifier = Modifier.padding(18.dp),
@@ -284,15 +279,10 @@ private fun SettingsCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-        ),
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(22.dp)),
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(

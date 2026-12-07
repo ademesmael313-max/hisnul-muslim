@@ -43,8 +43,12 @@ import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
+import com.hisnulmuslim.amharic.ui.components.glassEdge
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
 import com.hisnulmuslim.amharic.ui.components.pressable
+import com.hisnulmuslim.amharic.ui.components.rememberEntranceGate
+import com.hisnulmuslim.amharic.ui.components.sheenSweep
 import com.hisnulmuslim.amharic.ui.theme.GoldBright
 import com.hisnulmuslim.amharic.ui.theme.heroContent
 import com.hisnulmuslim.amharic.ui.theme.heroGradient
@@ -59,6 +63,7 @@ fun TasbihScreen(
 ) {
     var target by rememberSaveable { mutableIntStateOf(33) }
     val haptic = LocalHapticFeedback.current
+    val entranceGate = rememberEntranceGate()
     val light = isLightTheme()
     val content = heroContent(light)
     val progress by animateFloatAsState(
@@ -94,6 +99,7 @@ fun TasbihScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .glassBackdrop()
                 .padding(innerPadding)
                 .padding(horizontal = contentSidePadding(24.dp)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -123,6 +129,12 @@ fun TasbihScreen(
                         }
                         .clip(CircleShape)
                         .background(Brush.linearGradient(heroGradient(light)))
+                        .glassEdge(CircleShape)
+                        .sheenSweep(
+                            gate = entranceGate,
+                            key = "tasbih-sheen",
+                            delayMillis = 380,
+                        )
                         .pressable(interaction, scale = 0.965f)
                         .clickable(
                             interactionSource = interaction,

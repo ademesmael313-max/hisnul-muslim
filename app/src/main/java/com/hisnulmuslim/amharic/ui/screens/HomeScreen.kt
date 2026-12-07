@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,9 +73,13 @@ import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.SectionHeader
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.entrance
+import com.hisnulmuslim.amharic.ui.components.glass
+import com.hisnulmuslim.amharic.ui.components.glassBackdrop
+import com.hisnulmuslim.amharic.ui.components.glassEdge
 import com.hisnulmuslim.amharic.ui.components.isLightTheme
 import com.hisnulmuslim.amharic.ui.components.pressable
 import com.hisnulmuslim.amharic.ui.components.rememberEntranceGate
+import com.hisnulmuslim.amharic.ui.components.sheenSweep
 import com.hisnulmuslim.amharic.ui.theme.GoldBright
 import com.hisnulmuslim.amharic.ui.theme.GoldHairline
 import com.hisnulmuslim.amharic.ui.theme.arabicTextStyle
@@ -102,6 +106,8 @@ fun HomeScreen(
     // Item state dies with the lazy item, so entrances are gated per screen.
     val entranceGate = rememberEntranceGate()
     var query by rememberSaveable { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     val results = remember(query) { book.search(query) }
     val grouped = remember(book) {
@@ -119,6 +125,7 @@ fun HomeScreen(
             ScreenHeader(
                 title = stringResource(R.string.home_title),
                 kicker = stringResource(R.string.home_subtitle),
+                frosted = scrolled,
                 actions = {
                     HeaderIcon(
                         icon = Icons.Filled.BookmarkBorder,
@@ -145,7 +152,10 @@ fun HomeScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBackdrop(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
@@ -283,10 +293,15 @@ private fun SearchField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(20.dp)),
+    ) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         placeholder = {
             Text(
                 text = stringResource(R.string.search_hint),
@@ -321,13 +336,14 @@ private fun SearchField(
         singleLine = true,
         shape = RoundedCornerShape(20.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedBorderColor = Color.Transparent,
+            unfocusedBorderColor = Color.Transparent,
             cursorColor = MaterialTheme.colorScheme.primary,
         ),
     )
+    }
 }
 
 /** A category heading followed by one card holding all of its chapters. */
@@ -350,14 +366,10 @@ private fun ChapterGroup(
             ),
             modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
         )
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-            ),
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glass(RoundedCornerShape(24.dp)),
         ) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 chapters.forEachIndexed { index, chapter ->
@@ -402,8 +414,9 @@ private fun DuaOfTheDayCard(
                 delayMillis = 80,
                 distance = 30f,
             )
-            .clip(shape)
             .background(Brush.linearGradient(heroGradient(light)))
+            .glassEdge(shape)
+            .sheenSweep(gate = entranceGate, key = "daily-sheen", delayMillis = 520)
             .pressable(interaction, scale = 0.985f)
             .clickable(
                 interactionSource = interaction,

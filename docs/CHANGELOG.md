@@ -10,6 +10,11 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   Ethiopic face for headings and Noto Naskh Arabic for the dua text. Screen headers are
   transparent with a serif title, cards spring under the finger, lists fade in, screens slide
   in on navigation, bookmarks pop when toggled and the tasbih counter gained a progress ring.
+* **Frosted-glass UI**: cards, the search field, header buttons, the reader's paging bar and the
+  tasbih disc are now translucent panes with a gradient hairline border and a sheen along the top
+  edge, laid over soft emerald and gold orbs painted behind each screen. The header frosts in as
+  you scroll, the heroes get a single light sweep when they appear, and favouriting a dua sends a
+  ring out from the bookmark. Everything is one-shot, so nothing animates forever.
 
 
 ### Added

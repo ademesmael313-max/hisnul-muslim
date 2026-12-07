@@ -689,3 +689,35 @@ private fun AboutGlassLargeText13Preview() {
 private fun AboutGlassLargeText20Preview() {
     GlassPreviewContent(dark = false) { AboutGlassBody() }
 }
+
+@Preview(
+    name = "Dua card – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 700,
+    fontScale = 1.3f,
+)
+@Composable
+private fun DuaCardGlassLargeText13Preview() {
+    // The long sample, so the card is judged on its own wrapping rather than
+    // only inside the chapter and favourites lists.
+    GlassPreviewContent(dark = false) {
+        DuaCardGlassBody(dua = sampleLongBook.allDuas.first())
+    }
+}
+
+@Preview(
+    name = "Dua card – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1000,
+    fontScale = 2.0f,
+)
+@Composable
+private fun DuaCardGlassLargeText20Preview() {
+    GlassPreviewContent(dark = false) {
+        DuaCardGlassBody(dua = sampleLongBook.allDuas.first())
+    }
+}

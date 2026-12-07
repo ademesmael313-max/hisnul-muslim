@@ -392,6 +392,117 @@ private fun ChapterGlassDarkPreview() {
     }
 }
 
+// --- Favourites ----------------------------------------------------------------
+
+@Preview(name = "Favourites – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun FavoritesGlassLightPreview() {
+    GlassPreviewContent(dark = false) {
+        FavoritesGlassBody()
+    }
+}
+
+@Preview(
+    name = "Favourites – dark",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun FavoritesGlassDarkPreview() {
+    GlassPreviewContent(dark = true) {
+        FavoritesGlassBody()
+    }
+}
+
+@Composable
+private fun FavoritesGlassBody() {
+    FavoritesScreen(
+        book = sampleBook,
+        // Three favourites across two chapters, so the glass section headers
+        // and the spacing between chapter groups are visible too.
+        settings = sampleSettings.copy(
+            favorites = setOf(1, 3, 5),
+            counters = mapOf(1 to 2, 5 to 7),
+        ),
+        onBack = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+    )
+}
+
+@Preview(
+    name = "Favourites – empty · light",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 700,
+)
+@Composable
+private fun FavoritesGlassEmptyLightPreview() {
+    GlassPreviewContent(dark = false) {
+        FavoritesGlassEmptyBody()
+    }
+}
+
+@Preview(
+    name = "Favourites – empty · dark",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 700,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun FavoritesGlassEmptyDarkPreview() {
+    GlassPreviewContent(dark = true) {
+        FavoritesGlassEmptyBody()
+    }
+}
+
+@Composable
+private fun FavoritesGlassEmptyBody() {
+    FavoritesScreen(
+        book = sampleBook,
+        settings = sampleSettings.copy(favorites = emptySet(), counters = emptyMap()),
+        onBack = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+    )
+}
+
+// --- About ---------------------------------------------------------------------
+
+@Preview(name = "About – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 1000)
+@Composable
+private fun AboutGlassLightPreview() {
+    GlassPreviewContent(dark = false) {
+        AboutScreen(appVersion = "1.2.0", onBack = {})
+    }
+}
+
+@Preview(
+    name = "About – dark",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1000,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun AboutGlassDarkPreview() {
+    GlassPreviewContent(dark = true) {
+        AboutScreen(appVersion = "1.2.0", onBack = {})
+    }
+}
+
 // --- Large text --------------------------------------------------------------
 // Amharic (Ethiopic) glyphs are much taller than Latin at the same sp, so these
 // repeat each screen at Android's two common accessibility text steps: 1.3×

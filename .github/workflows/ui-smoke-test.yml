@@ -56,6 +56,14 @@ jobs:
           sys.exit(0 if total > 0 and failures == 0 else 1)
           PY
 
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: app/build/outputs/ui-screenshot/**
+          if-no-files-found: error
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,7 +72,7 @@ jobs:
           path: |
             gradle-test.log
             logcat.txt
+            instrument-*.log
             app/build/reports/androidTests/**
             app/build/outputs/androidTest-results/**
-            app/build/outputs/ui-screenshot/**
           if-no-files-found: warn

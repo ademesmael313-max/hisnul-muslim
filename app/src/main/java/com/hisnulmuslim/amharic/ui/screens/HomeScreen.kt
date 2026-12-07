@@ -101,12 +101,16 @@ fun HomeScreen(
     onOpenFavorites: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenTasbih: () -> Unit,
+    // Seeds for previews, which cannot scroll or type: they open the screen on a
+    // search result set or part-way down the list so those states can be seen.
+    initialQuery: String = "",
+    initialScrollIndex: Int = 0,
 ) {
     val sidePadding = contentSidePadding()
     // Item state dies with the lazy item, so entrances are gated per screen.
     val entranceGate = rememberEntranceGate()
-    var query by rememberSaveable { mutableStateOf("") }
-    val listState = rememberLazyListState()
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     val results = remember(query) { book.search(query) }

@@ -172,6 +172,8 @@ private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) 
 private fun HomeGlassBody(
     book: DuaBook = sampleBook,
     duaOfTheDay: Dua = book.allDuas.first(),
+    initialQuery: String = "",
+    initialScrollIndex: Int = 0,
 ) {
     HomeScreen(
         book = book,
@@ -185,6 +187,8 @@ private fun HomeGlassBody(
         onOpenFavorites = {},
         onOpenSettings = {},
         onOpenTasbih = {},
+        initialQuery = initialQuery,
+        initialScrollIndex = initialScrollIndex,
     )
 }
 
@@ -720,4 +724,70 @@ private fun DuaCardGlassLargeText20Preview() {
     GlassPreviewContent(dark = false) {
         DuaCardGlassBody(dua = sampleLongBook.allDuas.first())
     }
+}
+
+// --- State previews ----------------------------------------------------------
+// The scroll position and the search field are runtime state, so these use the
+// seam HomeScreen exposes for previews (initialScrollIndex / initialQuery)
+// rather than a mock. Group "glass-states": each pair is the same state in
+// both themes.
+
+@Preview(name = "Home – scrolled, frozen header · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun HomeGlassScrolledLightPreview() {
+    GlassPreviewContent(dark = false) { HomeGlassBody(initialScrollIndex = 7) }
+}
+
+@Preview(
+    name = "Home – scrolled, frozen header · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun HomeGlassScrolledDarkPreview() {
+    GlassPreviewContent(dark = true) { HomeGlassBody(initialScrollIndex = 7) }
+}
+
+@Preview(name = "Home – search results · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun HomeGlassSearchResultsLightPreview() {
+    GlassPreviewContent(dark = false) { HomeGlassBody(initialQuery = "አላህ") }
+}
+
+@Preview(
+    name = "Home – search results · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun HomeGlassSearchResultsDarkPreview() {
+    GlassPreviewContent(dark = true) { HomeGlassBody(initialQuery = "አላህ") }
+}
+
+@Preview(name = "Home – no results · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 700)
+@Composable
+private fun HomeGlassNoResultsLightPreview() {
+    GlassPreviewContent(dark = false) { HomeGlassBody(initialQuery = "ቁርአን") }
+}
+
+@Preview(
+    name = "Home – no results · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 700,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun HomeGlassNoResultsDarkPreview() {
+    GlassPreviewContent(dark = true) { HomeGlassBody(initialQuery = "ቁርአን") }
 }

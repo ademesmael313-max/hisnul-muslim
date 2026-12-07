@@ -311,3 +311,83 @@ private fun TasbihGlassDarkPreview() {
         )
     }
 }
+
+// --- Category ----------------------------------------------------------------
+
+@Preview(name = "Category – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun CategoryGlassLightPreview() {
+    GlassPreviewContent(dark = false) {
+        CategoryScreen(
+            book = sampleBook,
+            category = sampleBook.categories.first(),
+            onBack = {},
+            onOpenChapter = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Category – dark",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun CategoryGlassDarkPreview() {
+    GlassPreviewContent(dark = true) {
+        CategoryScreen(
+            book = sampleBook,
+            category = sampleBook.categories.first(),
+            onBack = {},
+            onOpenChapter = {},
+        )
+    }
+}
+
+// --- Chapter reader ----------------------------------------------------------
+
+@Preview(name = "Chapter – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun ChapterGlassLightPreview() {
+    GlassPreviewContent(dark = false) {
+        ChapterScreen(
+            book = sampleBook,
+            chapter = sampleBook.chapters.first(),
+            settings = sampleSettings,
+            onBack = {},
+            onOpenChapter = {},
+            onToggleFavorite = {},
+            onCount = {},
+            onResetCount = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Chapter – dark",
+    group = "glass",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun ChapterGlassDarkPreview() {
+    GlassPreviewContent(dark = true) {
+        ChapterScreen(
+            book = sampleBook,
+            chapter = sampleBook.chapters.first(),
+            settings = sampleSettings,
+            onBack = {},
+            onOpenChapter = {},
+            onToggleFavorite = {},
+            onCount = {},
+            onResetCount = {},
+        )
+    }
+}

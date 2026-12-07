@@ -236,12 +236,13 @@ private fun TasbihGlassBody() {
 }
 
 @Composable
-private fun CategoryGlassBody() {
+private fun CategoryGlassBody(initialScrollIndex: Int = 0) {
     CategoryScreen(
         book = sampleBook,
         category = sampleBook.categories.first(),
         onBack = {},
         onOpenChapter = {},
+        initialScrollIndex = initialScrollIndex,
     )
 }
 
@@ -249,6 +250,7 @@ private fun CategoryGlassBody() {
 private fun ChapterGlassBody(
     book: DuaBook = sampleBook,
     chapter: Chapter = book.chapters.first(),
+    initialScrollIndex: Int = 0,
 ) {
     ChapterScreen(
         book = book,
@@ -259,6 +261,7 @@ private fun ChapterGlassBody(
         onToggleFavorite = {},
         onCount = {},
         onResetCount = {},
+        initialScrollIndex = initialScrollIndex,
     )
 }
 
@@ -266,6 +269,7 @@ private fun ChapterGlassBody(
 private fun FavoritesGlassBody(
     book: DuaBook = sampleBook,
     settings: AppSettings = sampleFavorites,
+    initialScrollIndex: Int = 0,
 ) {
     FavoritesScreen(
         book = book,
@@ -274,6 +278,7 @@ private fun FavoritesGlassBody(
         onToggleFavorite = {},
         onCount = {},
         onResetCount = {},
+        initialScrollIndex = initialScrollIndex,
     )
 }
 
@@ -790,4 +795,64 @@ private fun HomeGlassNoResultsLightPreview() {
 @Composable
 private fun HomeGlassNoResultsDarkPreview() {
     GlassPreviewContent(dark = true) { HomeGlassBody(initialQuery = "ቁርአን") }
+}
+
+@Preview(name = "Category – scrolled, frozen header · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun CategoryGlassScrolledLightPreview() {
+    GlassPreviewContent(dark = false) { CategoryGlassBody(initialScrollIndex = 4) }
+}
+
+@Preview(
+    name = "Category – scrolled, frozen header · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun CategoryGlassScrolledDarkPreview() {
+    GlassPreviewContent(dark = true) { CategoryGlassBody(initialScrollIndex = 4) }
+}
+
+@Preview(name = "Chapter – scrolled, frozen header · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun ChapterGlassScrolledLightPreview() {
+    GlassPreviewContent(dark = false) { ChapterGlassBody(initialScrollIndex = 2) }
+}
+
+@Preview(
+    name = "Chapter – scrolled, frozen header · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun ChapterGlassScrolledDarkPreview() {
+    GlassPreviewContent(dark = true) { ChapterGlassBody(initialScrollIndex = 2) }
+}
+
+@Preview(name = "Favourites – scrolled, frozen header · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun FavoritesGlassScrolledLightPreview() {
+    GlassPreviewContent(dark = false) { FavoritesGlassBody(initialScrollIndex = 3) }
+}
+
+@Preview(
+    name = "Favourites – scrolled, frozen header · dark",
+    group = "glass-states",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun FavoritesGlassScrolledDarkPreview() {
+    GlassPreviewContent(dark = true) { FavoritesGlassBody(initialScrollIndex = 3) }
 }

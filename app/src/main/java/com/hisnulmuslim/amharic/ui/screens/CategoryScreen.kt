@@ -54,6 +54,8 @@ fun CategoryScreen(
     category: Category,
     onBack: () -> Unit,
     onOpenChapter: (Int) -> Unit,
+    // Preview seed: opens the screen part-way down so the frozen header shows.
+    initialScrollIndex: Int = 0,
 ) {
     val sidePadding = contentSidePadding()
     // The hero sits in a lazy item, so its entrance is gated by the screen.
@@ -63,7 +65,7 @@ fun CategoryScreen(
     val light = isLightTheme()
     val accentIndex = book.categories.indexOfFirst { it.id == category.id }.coerceAtLeast(0)
     val (accent, container) = categoryAccent(accentIndex, light)
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     Scaffold(

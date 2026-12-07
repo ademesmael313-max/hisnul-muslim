@@ -35,11 +35,13 @@ fun FavoritesScreen(
     onToggleFavorite: (Int) -> Unit,
     onCount: (Dua) -> Unit,
     onResetCount: (Int) -> Unit,
+    // Preview seed: opens the screen part-way down so the frozen header shows.
+    initialScrollIndex: Int = 0,
 ) {
     val sidePadding = contentSidePadding()
     val favorites = book.allDuas.filter { settings.favorites.contains(it.id) }
     val byChapter = favorites.groupBy { it.chapterId }
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
     Scaffold(

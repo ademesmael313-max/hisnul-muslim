@@ -108,7 +108,7 @@ private val sampleBook: DuaBook = run {
     )
 }
 
-private val sampleSettings = AppSettings(
+internal val sampleSettings = AppSettings(
     arabicSize = 24f,
     amharicSize = 16f,
     favorites = setOf(1),
@@ -169,7 +169,7 @@ private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) 
 // sample arguments exist in exactly one place.
 
 @Composable
-private fun HomeGlassBody(
+internal fun HomeGlassBody(
     book: DuaBook = sampleBook,
     duaOfTheDay: Dua = book.allDuas.first(),
     initialQuery: String = "",
@@ -193,7 +193,7 @@ private fun HomeGlassBody(
 }
 
 @Composable
-private fun DuaCardGlassBody(dua: Dua = sampleBook.allDuas.first()) {
+internal fun DuaCardGlassBody(dua: Dua = sampleBook.allDuas.first()) {
     DuaCard(
         dua = dua,
         settings = sampleSettings,
@@ -208,7 +208,7 @@ private fun DuaCardGlassBody(dua: Dua = sampleBook.allDuas.first()) {
 }
 
 @Composable
-private fun SettingsGlassBody(settings: AppSettings = sampleSettings) {
+internal fun SettingsGlassBody(settings: AppSettings = sampleSettings) {
     SettingsScreen(
         settings = settings,
         versionName = "1.2.0",
@@ -226,7 +226,7 @@ private fun SettingsGlassBody(settings: AppSettings = sampleSettings) {
 }
 
 @Composable
-private fun TasbihGlassBody() {
+internal fun TasbihGlassBody() {
     TasbihScreen(
         count = 12,
         onCount = {},
@@ -236,7 +236,7 @@ private fun TasbihGlassBody() {
 }
 
 @Composable
-private fun CategoryGlassBody(initialScrollIndex: Int = 0) {
+internal fun CategoryGlassBody(initialScrollIndex: Int = 0) {
     CategoryScreen(
         book = sampleBook,
         category = sampleBook.categories.first(),
@@ -247,7 +247,7 @@ private fun CategoryGlassBody(initialScrollIndex: Int = 0) {
 }
 
 @Composable
-private fun ChapterGlassBody(
+internal fun ChapterGlassBody(
     book: DuaBook = sampleBook,
     chapter: Chapter = book.chapters.first(),
     initialScrollIndex: Int = 0,
@@ -266,7 +266,7 @@ private fun ChapterGlassBody(
 }
 
 @Composable
-private fun FavoritesGlassBody(
+internal fun FavoritesGlassBody(
     book: DuaBook = sampleBook,
     settings: AppSettings = sampleFavorites,
     initialScrollIndex: Int = 0,
@@ -283,7 +283,7 @@ private fun FavoritesGlassBody(
 }
 
 @Composable
-private fun FavoritesEmptyGlassBody() {
+internal fun FavoritesEmptyGlassBody() {
     FavoritesScreen(
         book = sampleBook,
         settings = emptySettings,
@@ -295,7 +295,7 @@ private fun FavoritesEmptyGlassBody() {
 }
 
 @Composable
-private fun AboutGlassBody() {
+internal fun AboutGlassBody() {
     AboutScreen(appVersion = "1.2.0", onBack = {})
 }
 

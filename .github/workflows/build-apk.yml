@@ -39,6 +39,20 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
+      - name: Verify UI screenshots against committed baselines
+        run: ./gradlew --no-daemon verifyRoborazziDebug
+
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshot-diffs
+          path: |
+            app/build/outputs/roborazzi/**
+            app/build/reports/roborazzi/**
+            app/src/test/screenshots/**/*_compare.png
+          if-no-files-found: warn
+
       - name: Upload unit test results
         if: always()
         uses: actions/upload-artifact@v4

@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.roborazzi)
 }
 
 // Release signing: fill in keystore.properties (see README) to sign for Play Store.
@@ -90,6 +91,31 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        unitTests {
+            // Roborazzi renders the Compose bodies through Robolectric, which
+            // needs the merged Android resources on the unit-test classpath.
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    // The screenshot tests read the committed PNGs at runtime, so Gradle has
+    // to treat them as inputs: otherwise changing only a baseline leaves the
+    // task up-to-date and the comparison is silently skipped.
+    inputs.dir("src/test/screenshots")
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+        .optional()
+
+    // A plain test run skips the screenshots, so without this the later
+    // verifyRoborazziDebug would reuse that result and never compare.
+    if (gradle.startParameter.taskNames.any { it.contains("verifyRoborazzi", ignoreCase = true) } ||
+        project.hasProperty("roborazzi.test.verify")
+    ) {
+        outputs.upToDateWhen { false }
+    }
 }
 
 dependencies {
@@ -114,6 +140,13 @@ dependencies {
     testImplementation(libs.junit)
     // Real org.json for JVM unit tests (the android.jar stub throws on every call)
     testImplementation(libs.json)
+    // Screenshot regression tests: Roborazzi renders the Compose preview bodies
+    // on the JVM (Robolectric), so they need the Compose test rule and no device.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)

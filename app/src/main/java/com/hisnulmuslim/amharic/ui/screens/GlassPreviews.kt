@@ -115,6 +115,14 @@ private val sampleSettings = AppSettings(
     counters = mapOf(1 to 2),
 )
 
+/** Three favourites across two chapters, so section headers and group spacing show. */
+private val sampleFavorites = sampleSettings.copy(
+    favorites = setOf(1, 3, 5),
+    counters = mapOf(1 to 2, 5 to 7),
+)
+
+private val emptySettings = sampleSettings.copy(favorites = emptySet(), counters = emptyMap())
+
 /** Wraps a preview in the real theme, forced light or dark. */
 @Composable
 private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) {
@@ -129,26 +137,136 @@ private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) 
     }
 }
 
-// --- Home --------------------------------------------------------------------
+// --- Screen bodies -----------------------------------------------------------
+// One body per screen, with sample data and no theme of its own. Every preview
+// below — light, dark and large text — renders one of these, so a screen's
+// sample arguments exist in exactly one place.
+
+@Composable
+private fun HomeGlassBody() {
+    HomeScreen(
+        book = sampleBook,
+        settings = sampleSettings,
+        duaOfTheDay = sampleBook.allDuas.first(),
+        onOpenChapter = {},
+        onOpenCategory = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+        onOpenFavorites = {},
+        onOpenSettings = {},
+        onOpenTasbih = {},
+    )
+}
+
+@Composable
+private fun DuaCardGlassBody() {
+    DuaCard(
+        dua = sampleBook.allDuas.first(),
+        settings = sampleSettings,
+        isFavorite = true,
+        count = 2,
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+        modifier = Modifier.padding(16.dp),
+        showChapter = true,
+    )
+}
+
+@Composable
+private fun SettingsGlassBody(settings: AppSettings = sampleSettings) {
+    SettingsScreen(
+        settings = settings,
+        versionName = "1.2.0",
+        onBack = {},
+        onThemeMode = {},
+        onArabicSize = {},
+        onAmharicSize = {},
+        onShowArabic = {},
+        onShowTranslation = {},
+        onShowTransliteration = {},
+        onResetCounters = {},
+        onClearFavorites = {},
+        onOpenAbout = {},
+    )
+}
+
+@Composable
+private fun TasbihGlassBody() {
+    TasbihScreen(
+        count = 12,
+        onCount = {},
+        onReset = {},
+        onBack = {},
+    )
+}
+
+@Composable
+private fun CategoryGlassBody() {
+    CategoryScreen(
+        book = sampleBook,
+        category = sampleBook.categories.first(),
+        onBack = {},
+        onOpenChapter = {},
+    )
+}
+
+@Composable
+private fun ChapterGlassBody() {
+    ChapterScreen(
+        book = sampleBook,
+        chapter = sampleBook.chapters.first(),
+        settings = sampleSettings,
+        onBack = {},
+        onOpenChapter = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+    )
+}
+
+@Composable
+private fun FavoritesGlassBody() {
+    FavoritesScreen(
+        book = sampleBook,
+        settings = sampleFavorites,
+        onBack = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+    )
+}
+
+@Composable
+private fun FavoritesEmptyGlassBody() {
+    FavoritesScreen(
+        book = sampleBook,
+        settings = emptySettings,
+        onBack = {},
+        onToggleFavorite = {},
+        onCount = {},
+        onResetCount = {},
+    )
+}
+
+@Composable
+private fun AboutGlassBody() {
+    AboutScreen(appVersion = "1.2.0", onBack = {})
+}
+
+// --- Previews ----------------------------------------------------------------
+// Group "glass" is one screen in both themes. Group "glass-large-text" repeats
+// the same bodies at Android's two common accessibility text steps (1.3× and
+// 2.0×): Amharic (Ethiopic) glyphs are much taller than Latin at the same sp,
+// so those exist to show whether the hero, the glass cards and the chapter rows
+// clip, ellipsize or overlap. The large-text previews are light only because
+// font scale changes text metrics, not theme colours.
 
 @Preview(name = "Home – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun HomeGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        HomeScreen(
-            book = sampleBook,
-            settings = sampleSettings,
-            duaOfTheDay = sampleBook.allDuas.first(),
-            onOpenChapter = {},
-            onOpenCategory = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-            onOpenFavorites = {},
-            onOpenSettings = {},
-            onOpenTasbih = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { HomeGlassBody() }
 }
 
 @Preview(
@@ -162,41 +280,13 @@ private fun HomeGlassLightPreview() {
 )
 @Composable
 private fun HomeGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        HomeScreen(
-            book = sampleBook,
-            settings = sampleSettings,
-            duaOfTheDay = sampleBook.allDuas.first(),
-            onOpenChapter = {},
-            onOpenCategory = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-            onOpenFavorites = {},
-            onOpenSettings = {},
-            onOpenTasbih = {},
-        )
-    }
+    GlassPreviewContent(dark = true) { HomeGlassBody() }
 }
-
-// --- Dua card ----------------------------------------------------------------
 
 @Preview(name = "Dua card – light", group = "glass", showBackground = true, widthDp = 400)
 @Composable
 private fun DuaCardGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        DuaCard(
-            dua = sampleBook.allDuas.first(),
-            settings = sampleSettings,
-            isFavorite = true,
-            count = 2,
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-            modifier = Modifier.padding(16.dp),
-            showChapter = true,
-        )
-    }
+    GlassPreviewContent(dark = false) { DuaCardGlassBody() }
 }
 
 @Preview(
@@ -209,42 +299,13 @@ private fun DuaCardGlassLightPreview() {
 )
 @Composable
 private fun DuaCardGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        DuaCard(
-            dua = sampleBook.allDuas.first(),
-            settings = sampleSettings,
-            isFavorite = true,
-            count = 2,
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-            modifier = Modifier.padding(16.dp),
-            showChapter = true,
-        )
-    }
+    GlassPreviewContent(dark = true) { DuaCardGlassBody() }
 }
-
-// --- Settings ----------------------------------------------------------------
 
 @Preview(name = "Settings – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 1100)
 @Composable
 private fun SettingsGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        SettingsScreen(
-            settings = sampleSettings,
-            versionName = "1.2.0",
-            onBack = {},
-            onThemeMode = {},
-            onArabicSize = {},
-            onAmharicSize = {},
-            onShowArabic = {},
-            onShowTranslation = {},
-            onShowTransliteration = {},
-            onResetCounters = {},
-            onClearFavorites = {},
-            onOpenAbout = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { SettingsGlassBody() }
 }
 
 @Preview(
@@ -258,37 +319,16 @@ private fun SettingsGlassLightPreview() {
 )
 @Composable
 private fun SettingsGlassDarkPreview() {
+    // The dark theme also selects the dark option in the theme row.
     GlassPreviewContent(dark = true) {
-        SettingsScreen(
-            settings = sampleSettings.copy(themeMode = AppSettings.THEME_DARK),
-            versionName = "1.2.0",
-            onBack = {},
-            onThemeMode = {},
-            onArabicSize = {},
-            onAmharicSize = {},
-            onShowArabic = {},
-            onShowTranslation = {},
-            onShowTransliteration = {},
-            onResetCounters = {},
-            onClearFavorites = {},
-            onOpenAbout = {},
-        )
+        SettingsGlassBody(sampleSettings.copy(themeMode = AppSettings.THEME_DARK))
     }
 }
-
-// --- Tasbih ------------------------------------------------------------------
 
 @Preview(name = "Tasbih – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 800)
 @Composable
 private fun TasbihGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        TasbihScreen(
-            count = 12,
-            onCount = {},
-            onReset = {},
-            onBack = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { TasbihGlassBody() }
 }
 
 @Preview(
@@ -302,29 +342,13 @@ private fun TasbihGlassLightPreview() {
 )
 @Composable
 private fun TasbihGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        TasbihScreen(
-            count = 12,
-            onCount = {},
-            onReset = {},
-            onBack = {},
-        )
-    }
+    GlassPreviewContent(dark = true) { TasbihGlassBody() }
 }
-
-// --- Category ----------------------------------------------------------------
 
 @Preview(name = "Category – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun CategoryGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        CategoryScreen(
-            book = sampleBook,
-            category = sampleBook.categories.first(),
-            onBack = {},
-            onOpenChapter = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { CategoryGlassBody() }
 }
 
 @Preview(
@@ -338,33 +362,13 @@ private fun CategoryGlassLightPreview() {
 )
 @Composable
 private fun CategoryGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        CategoryScreen(
-            book = sampleBook,
-            category = sampleBook.categories.first(),
-            onBack = {},
-            onOpenChapter = {},
-        )
-    }
+    GlassPreviewContent(dark = true) { CategoryGlassBody() }
 }
-
-// --- Chapter reader ----------------------------------------------------------
 
 @Preview(name = "Chapter – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun ChapterGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        ChapterScreen(
-            book = sampleBook,
-            chapter = sampleBook.chapters.first(),
-            settings = sampleSettings,
-            onBack = {},
-            onOpenChapter = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { ChapterGlassBody() }
 }
 
 @Preview(
@@ -378,28 +382,13 @@ private fun ChapterGlassLightPreview() {
 )
 @Composable
 private fun ChapterGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        ChapterScreen(
-            book = sampleBook,
-            chapter = sampleBook.chapters.first(),
-            settings = sampleSettings,
-            onBack = {},
-            onOpenChapter = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-        )
-    }
+    GlassPreviewContent(dark = true) { ChapterGlassBody() }
 }
-
-// --- Favourites ----------------------------------------------------------------
 
 @Preview(name = "Favourites – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun FavoritesGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        FavoritesGlassBody()
-    }
+    GlassPreviewContent(dark = false) { FavoritesGlassBody() }
 }
 
 @Preview(
@@ -413,40 +402,13 @@ private fun FavoritesGlassLightPreview() {
 )
 @Composable
 private fun FavoritesGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        FavoritesGlassBody()
-    }
+    GlassPreviewContent(dark = true) { FavoritesGlassBody() }
 }
 
+@Preview(name = "Favourites – empty · light", group = "glass", showBackground = true, widthDp = 400, heightDp = 700)
 @Composable
-private fun FavoritesGlassBody() {
-    FavoritesScreen(
-        book = sampleBook,
-        // Three favourites across two chapters, so the glass section headers
-        // and the spacing between chapter groups are visible too.
-        settings = sampleSettings.copy(
-            favorites = setOf(1, 3, 5),
-            counters = mapOf(1 to 2, 5 to 7),
-        ),
-        onBack = {},
-        onToggleFavorite = {},
-        onCount = {},
-        onResetCount = {},
-    )
-}
-
-@Preview(
-    name = "Favourites – empty · light",
-    group = "glass",
-    showBackground = true,
-    widthDp = 400,
-    heightDp = 700,
-)
-@Composable
-private fun FavoritesGlassEmptyLightPreview() {
-    GlassPreviewContent(dark = false) {
-        FavoritesGlassEmptyBody()
-    }
+private fun FavoritesEmptyGlassLightPreview() {
+    GlassPreviewContent(dark = false) { FavoritesEmptyGlassBody() }
 }
 
 @Preview(
@@ -459,32 +421,14 @@ private fun FavoritesGlassEmptyLightPreview() {
     backgroundColor = 0xFF0B1310,
 )
 @Composable
-private fun FavoritesGlassEmptyDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        FavoritesGlassEmptyBody()
-    }
+private fun FavoritesEmptyGlassDarkPreview() {
+    GlassPreviewContent(dark = true) { FavoritesEmptyGlassBody() }
 }
-
-@Composable
-private fun FavoritesGlassEmptyBody() {
-    FavoritesScreen(
-        book = sampleBook,
-        settings = sampleSettings.copy(favorites = emptySet(), counters = emptyMap()),
-        onBack = {},
-        onToggleFavorite = {},
-        onCount = {},
-        onResetCount = {},
-    )
-}
-
-// --- About ---------------------------------------------------------------------
 
 @Preview(name = "About – light", group = "glass", showBackground = true, widthDp = 400, heightDp = 1000)
 @Composable
 private fun AboutGlassLightPreview() {
-    GlassPreviewContent(dark = false) {
-        AboutScreen(appVersion = "1.2.0", onBack = {})
-    }
+    GlassPreviewContent(dark = false) { AboutGlassBody() }
 }
 
 @Preview(
@@ -498,37 +442,10 @@ private fun AboutGlassLightPreview() {
 )
 @Composable
 private fun AboutGlassDarkPreview() {
-    GlassPreviewContent(dark = true) {
-        AboutScreen(appVersion = "1.2.0", onBack = {})
-    }
+    GlassPreviewContent(dark = true) { AboutGlassBody() }
 }
 
-// --- Large text --------------------------------------------------------------
-// Amharic (Ethiopic) glyphs are much taller than Latin at the same sp, so these
-// repeat each screen at Android's two common accessibility text steps: 1.3×
-// ("Large") and 2.0× ("Largest"). They exist to show whether the hero, the
-// glass cards and the chapter rows clip, ellipsize or overlap once a user
-// increases the system font size. Light only: the layout is identical in both
-// themes, and doubling every screenshot would just make the preview list long.
-
-@Composable
-private fun HomeGlassLargeTextBody() {
-    GlassPreviewContent(dark = false) {
-        HomeScreen(
-            book = sampleBook,
-            settings = sampleSettings,
-            duaOfTheDay = sampleBook.allDuas.first(),
-            onOpenChapter = {},
-            onOpenCategory = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-            onOpenFavorites = {},
-            onOpenSettings = {},
-            onOpenTasbih = {},
-        )
-    }
-}
+// --- Large text previews -----------------------------------------------------
 
 @Preview(
     name = "Home – large text 1.3×",
@@ -540,7 +457,7 @@ private fun HomeGlassLargeTextBody() {
 )
 @Composable
 private fun HomeGlassLargeText13Preview() {
-    HomeGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { HomeGlassBody() }
 }
 
 @Preview(
@@ -553,19 +470,7 @@ private fun HomeGlassLargeText13Preview() {
 )
 @Composable
 private fun HomeGlassLargeText20Preview() {
-    HomeGlassLargeTextBody()
-}
-
-@Composable
-private fun CategoryGlassLargeTextBody() {
-    GlassPreviewContent(dark = false) {
-        CategoryScreen(
-            book = sampleBook,
-            category = sampleBook.categories.first(),
-            onBack = {},
-            onOpenChapter = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { HomeGlassBody() }
 }
 
 @Preview(
@@ -578,7 +483,7 @@ private fun CategoryGlassLargeTextBody() {
 )
 @Composable
 private fun CategoryGlassLargeText13Preview() {
-    CategoryGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { CategoryGlassBody() }
 }
 
 @Preview(
@@ -591,23 +496,7 @@ private fun CategoryGlassLargeText13Preview() {
 )
 @Composable
 private fun CategoryGlassLargeText20Preview() {
-    CategoryGlassLargeTextBody()
-}
-
-@Composable
-private fun ChapterGlassLargeTextBody() {
-    GlassPreviewContent(dark = false) {
-        ChapterScreen(
-            book = sampleBook,
-            chapter = sampleBook.chapters.first(),
-            settings = sampleSettings,
-            onBack = {},
-            onOpenChapter = {},
-            onToggleFavorite = {},
-            onCount = {},
-            onResetCount = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { CategoryGlassBody() }
 }
 
 @Preview(
@@ -620,7 +509,7 @@ private fun ChapterGlassLargeTextBody() {
 )
 @Composable
 private fun ChapterGlassLargeText13Preview() {
-    ChapterGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { ChapterGlassBody() }
 }
 
 @Preview(
@@ -633,27 +522,7 @@ private fun ChapterGlassLargeText13Preview() {
 )
 @Composable
 private fun ChapterGlassLargeText20Preview() {
-    ChapterGlassLargeTextBody()
-}
-
-@Composable
-private fun SettingsGlassLargeTextBody() {
-    GlassPreviewContent(dark = false) {
-        SettingsScreen(
-            settings = sampleSettings,
-            versionName = "1.2.0",
-            onBack = {},
-            onThemeMode = {},
-            onArabicSize = {},
-            onAmharicSize = {},
-            onShowArabic = {},
-            onShowTranslation = {},
-            onShowTransliteration = {},
-            onResetCounters = {},
-            onClearFavorites = {},
-            onOpenAbout = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { ChapterGlassBody() }
 }
 
 @Preview(
@@ -666,7 +535,7 @@ private fun SettingsGlassLargeTextBody() {
 )
 @Composable
 private fun SettingsGlassLargeText13Preview() {
-    SettingsGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { SettingsGlassBody() }
 }
 
 @Preview(
@@ -679,19 +548,7 @@ private fun SettingsGlassLargeText13Preview() {
 )
 @Composable
 private fun SettingsGlassLargeText20Preview() {
-    SettingsGlassLargeTextBody()
-}
-
-@Composable
-private fun TasbihGlassLargeTextBody() {
-    GlassPreviewContent(dark = false) {
-        TasbihScreen(
-            count = 12,
-            onCount = {},
-            onReset = {},
-            onBack = {},
-        )
-    }
+    GlassPreviewContent(dark = false) { SettingsGlassBody() }
 }
 
 @Preview(
@@ -704,7 +561,7 @@ private fun TasbihGlassLargeTextBody() {
 )
 @Composable
 private fun TasbihGlassLargeText13Preview() {
-    TasbihGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { TasbihGlassBody() }
 }
 
 @Preview(
@@ -717,5 +574,5 @@ private fun TasbihGlassLargeText13Preview() {
 )
 @Composable
 private fun TasbihGlassLargeText20Preview() {
-    TasbihGlassLargeTextBody()
+    GlassPreviewContent(dark = false) { TasbihGlassBody() }
 }

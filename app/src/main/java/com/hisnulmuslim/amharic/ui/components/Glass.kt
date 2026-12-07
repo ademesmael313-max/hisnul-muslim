@@ -35,41 +35,67 @@ data class GlassSpec(
     val sheen: Color,
 )
 
-fun glassSpec(light: Boolean): GlassSpec = if (light) {
-    GlassSpec(
-        fill = Brush.linearGradient(
-            listOf(
-                Color(0xD9FFFFFF),
-                Color(0x99F4F9F5),
-                Color(0xB8FFFFFF),
-            ),
-        ),
-        edge = Brush.linearGradient(
-            listOf(
-                Color(0xFFFFFFFF),
-                Color(0x5CFFFFFF),
-                Color(0x40C9A24A),
-            ),
-        ),
-        sheen = Color.White,
+fun glassSpec(light: Boolean): GlassSpec = GlassSpec(
+    fill = Brush.linearGradient(glassFillColors(light)),
+    edge = Brush.linearGradient(glassEdgeColors(light)),
+    sheen = Color.White,
+)
+
+/**
+ * The translucent film of a glass pane, most transparent at its middle and
+ * edges so the backdrop orbs show through. Exposed to [GlassContrastTest],
+ * which composites these over the theme background before checking text.
+ */
+internal fun glassFillColors(light: Boolean): List<Color> = if (light) {
+    listOf(
+        Color(0xD9FFFFFF),
+        Color(0x99F4F9F5),
+        Color(0xB8FFFFFF),
     )
 } else {
-    GlassSpec(
-        fill = Brush.linearGradient(
-            listOf(
-                Color(0x24FFFFFF),
-                Color(0x14EAF1EB),
-                Color(0x1FFFFFFF),
-            ),
-        ),
-        edge = Brush.linearGradient(
-            listOf(
-                Color(0x4DFFFFFF),
-                Color(0x14FFFFFF),
-                Color(0x33E7C878),
-            ),
-        ),
-        sheen = Color.White,
+    listOf(
+        Color(0x24FFFFFF),
+        Color(0x14EAF1EB),
+        Color(0x1FFFFFFF),
+    )
+}
+
+/**
+ * Hairline rim of a glass card. The rim is the boundary of a tappable card, so
+ * it has to clear WCAG AA non-text contrast (3:1) against the pane in both
+ * themes. Translucent white cannot do that on a light pane, so the rim runs
+ * emerald to bronze in light and cream to mint in dark; the separate sheen
+ * drawn above still supplies the glass highlight.
+ */
+internal fun glassEdgeColors(light: Boolean): List<Color> = if (light) {
+    listOf(
+        Color(0xBF0C5A43),
+        Color(0xBF0F6B4F),
+        Color(0xBF8A5A00),
+    )
+} else {
+    listOf(
+        Color(0xBFEAF1EB),
+        Color(0xBF8FD9BC),
+        Color(0xBFE7C878),
+    )
+}
+
+/**
+ * Decorative white rim for the heroes, which paint their own dark panel and so
+ * need a highlight rather than a boundary colour.
+ */
+private fun glassHighlightColors(light: Boolean): List<Color> = if (light) {
+    listOf(
+        Color(0xFFFFFFFF),
+        Color(0x5CFFFFFF),
+        Color(0x40C9A24A),
+    )
+} else {
+    listOf(
+        Color(0x4DFFFFFF),
+        Color(0x14FFFFFF),
+        Color(0x33E7C878),
     )
 }
 
@@ -123,9 +149,10 @@ fun Modifier.glass(
 fun Modifier.glassEdge(shape: Shape): Modifier {
     val light = isLightTheme()
     val spec = remember(light) { glassSpec(light) }
+    val rim = remember(light) { Brush.linearGradient(glassHighlightColors(light)) }
     return this
         .clip(shape)
-        .border(BorderStroke(1.dp, spec.edge), shape)
+        .border(BorderStroke(1.dp, rim), shape)
         .drawWithContent {
             drawContent()
             drawRect(

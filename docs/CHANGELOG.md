@@ -15,6 +15,10 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   edge, laid over soft emerald and gold orbs painted behind each screen. The header frosts in as
   you scroll, the heroes get a single light sweep when they appear, and favouriting a dua sends a
   ring out from the bookmark. Everything is one-shot, so nothing animates forever.
+* **Accessible glass rim**: the card hairline is now an emerald-to-bronze rim in the light theme
+  and a cream-to-mint rim in the dark one, so it clears WCAG AA non-text contrast (3:1) against
+  the pane instead of fading into it. The heroes keep their decorative white rim, and a new JVM
+  test composites the glass film over each theme and guards card text at 4.5:1 and the rim at 3:1.
 
 
 ### Added

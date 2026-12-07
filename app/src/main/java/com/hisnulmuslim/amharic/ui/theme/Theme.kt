@@ -2,6 +2,7 @@ package com.hisnulmuslim.amharic.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -60,6 +61,9 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+/** The app's colour scheme for a theme, also used by the glass contrast test. */
+internal fun appColorScheme(dark: Boolean): ColorScheme = if (dark) DarkColors else LightColors
+
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -74,7 +78,7 @@ fun HisnulMuslimTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = appColorScheme(darkTheme),
         typography = AppTypography,
         shapes = AppShapes,
         content = content,

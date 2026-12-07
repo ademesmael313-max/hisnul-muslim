@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 
 /**
  * Springy press feedback: the surface dips a little under the finger and
@@ -66,6 +67,10 @@ fun rememberEntranceGate(): EntranceGate = remember { EntranceGate() }
  *
  * Pass the screen's [EntranceGate] and a stable [key] for content that lives in
  * a lazy list, so scrolling away and back does not replay the animation.
+ *
+ * In inspection mode (Android Studio previews) the content is returned settled,
+ * because a static preview never advances the animation clock and would
+ * otherwise show the screen blank.
  */
 @Composable
 fun Modifier.entrance(
@@ -75,6 +80,7 @@ fun Modifier.entrance(
     durationMillis: Int = 420,
     distance: Float = 34f,
 ): Modifier {
+    if (LocalInspectionMode.current) return this
     val animate = remember(key) { gate.claim(key) }
     val progress = remember(key) { Animatable(if (animate) 0f else 1f) }
     if (animate) {
@@ -106,6 +112,7 @@ fun Modifier.entrance(
     durationMillis: Int = 420,
     distance: Float = 34f,
 ): Modifier {
+    if (LocalInspectionMode.current) return this
     val gate = rememberEntranceGate()
     return entrance(gate, Unit, delayMillis, durationMillis, distance)
 }

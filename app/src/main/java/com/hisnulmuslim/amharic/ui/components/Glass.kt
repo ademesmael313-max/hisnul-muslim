@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 
 /**
@@ -144,6 +145,9 @@ fun Modifier.glassEdge(shape: Shape): Modifier {
  * A single highlight that sweeps once across a glass surface when it appears,
  * so the pane looks lit rather than flat. Finite on purpose: the UI test clock
  * can still settle.
+ *
+ * Skipped in inspection mode: Android Studio previews do not advance the
+ * animation clock, so the sweep would never draw and there is nothing to see.
  */
 @Composable
 fun Modifier.sheenSweep(
@@ -153,6 +157,7 @@ fun Modifier.sheenSweep(
     durationMillis: Int = 900,
     color: Color = Color.White,
 ): Modifier {
+    if (LocalInspectionMode.current) return this
     val animate = remember(key) { gate.claim(key) }
     if (!animate) return this
     val progress = remember(key) { Animatable(0f) }

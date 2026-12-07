@@ -123,6 +123,32 @@ private val sampleFavorites = sampleSettings.copy(
 
 private val emptySettings = sampleSettings.copy(favorites = emptySet(), counters = emptyMap())
 
+// A deliberately long du'a, used by the large-text previews. The short sample
+// above fits on a couple of lines even at 2.0×, so it never exercises wrapping,
+// ellipsis or the space a real Amharic translation takes.
+private const val LONG_ARABIC =
+    "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي"
+
+private const val LONG_AMHARIC =
+    "አላህ ሆይ፣ በቅርቢቱ ዓለምና በመጨረሻይቱ ዓለም ጤናን እንለምንሃለን። አላህ ሆይ፣ በዱንያዬና በአኺራዬ፣ በሃይማኖቴና በቤተሰቤ ላይ ይቅርታንና ጤናን እንለምንሃለን። አላህ ሆይ፣ ከፊቴና ከኋላዬ፣ ከቀኜና ከግራዬ፣ ከላዬም ጠብቀኝ፤ በአንተ ብቻ እንጠጋ።"
+
+private const val LONG_TRANSLITERATION =
+    "አላሁመ ኢንኒ አስአሉከል ዐፊያተ ፊድ ዱንያ ወል አኺራ፣ አላሁመ ኢንኒ አስአሉከል ዐፍወ ወል ዐፊያተ ፊ ዲኒ ወ ዱንያየ ወ አህሊ ወ ማሊ፣ አላሁመሕፈዝኒ ሚን በይነ የደየ ወ ሚን ኸልፊ ወ ዐን የሚኒ ወ ዐን ሺማሊ ወ ሚን ፈውቂ"
+
+private fun longDua(dua: Dua): Dua = dua.copy(
+    arabic = LONG_ARABIC,
+    amharic = LONG_AMHARIC,
+    transliteration = LONG_TRANSLITERATION,
+)
+
+/** The same book, every du'a replaced with the long text above. */
+private val sampleLongBook: DuaBook = DuaBook(
+    categories = sampleBook.categories,
+    chapters = sampleBook.chapters.map { chapter ->
+        chapter.copy(duas = chapter.duas.map(::longDua))
+    },
+)
+
 /** Wraps a preview in the real theme, forced light or dark. */
 @Composable
 private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) {
@@ -143,11 +169,14 @@ private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) 
 // sample arguments exist in exactly one place.
 
 @Composable
-private fun HomeGlassBody() {
+private fun HomeGlassBody(
+    book: DuaBook = sampleBook,
+    duaOfTheDay: Dua = book.allDuas.first(),
+) {
     HomeScreen(
-        book = sampleBook,
+        book = book,
         settings = sampleSettings,
-        duaOfTheDay = sampleBook.allDuas.first(),
+        duaOfTheDay = duaOfTheDay,
         onOpenChapter = {},
         onOpenCategory = {},
         onToggleFavorite = {},
@@ -160,9 +189,9 @@ private fun HomeGlassBody() {
 }
 
 @Composable
-private fun DuaCardGlassBody() {
+private fun DuaCardGlassBody(dua: Dua = sampleBook.allDuas.first()) {
     DuaCard(
-        dua = sampleBook.allDuas.first(),
+        dua = dua,
         settings = sampleSettings,
         isFavorite = true,
         count = 2,
@@ -213,10 +242,13 @@ private fun CategoryGlassBody() {
 }
 
 @Composable
-private fun ChapterGlassBody() {
+private fun ChapterGlassBody(
+    book: DuaBook = sampleBook,
+    chapter: Chapter = book.chapters.first(),
+) {
     ChapterScreen(
-        book = sampleBook,
-        chapter = sampleBook.chapters.first(),
+        book = book,
+        chapter = chapter,
         settings = sampleSettings,
         onBack = {},
         onOpenChapter = {},
@@ -227,10 +259,13 @@ private fun ChapterGlassBody() {
 }
 
 @Composable
-private fun FavoritesGlassBody() {
+private fun FavoritesGlassBody(
+    book: DuaBook = sampleBook,
+    settings: AppSettings = sampleFavorites,
+) {
     FavoritesScreen(
-        book = sampleBook,
-        settings = sampleFavorites,
+        book = book,
+        settings = settings,
         onBack = {},
         onToggleFavorite = {},
         onCount = {},
@@ -457,7 +492,7 @@ private fun AboutGlassDarkPreview() {
 )
 @Composable
 private fun HomeGlassLargeText13Preview() {
-    GlassPreviewContent(dark = false) { HomeGlassBody() }
+    GlassPreviewContent(dark = false) { HomeGlassBody(book = sampleLongBook) }
 }
 
 @Preview(
@@ -470,7 +505,7 @@ private fun HomeGlassLargeText13Preview() {
 )
 @Composable
 private fun HomeGlassLargeText20Preview() {
-    GlassPreviewContent(dark = false) { HomeGlassBody() }
+    GlassPreviewContent(dark = false) { HomeGlassBody(book = sampleLongBook) }
 }
 
 @Preview(
@@ -509,7 +544,7 @@ private fun CategoryGlassLargeText20Preview() {
 )
 @Composable
 private fun ChapterGlassLargeText13Preview() {
-    GlassPreviewContent(dark = false) { ChapterGlassBody() }
+    GlassPreviewContent(dark = false) { ChapterGlassBody(book = sampleLongBook) }
 }
 
 @Preview(
@@ -522,7 +557,7 @@ private fun ChapterGlassLargeText13Preview() {
 )
 @Composable
 private fun ChapterGlassLargeText20Preview() {
-    GlassPreviewContent(dark = false) { ChapterGlassBody() }
+    GlassPreviewContent(dark = false) { ChapterGlassBody(book = sampleLongBook) }
 }
 
 @Preview(
@@ -587,7 +622,7 @@ private fun TasbihGlassLargeText20Preview() {
 )
 @Composable
 private fun FavoritesGlassLargeText13Preview() {
-    GlassPreviewContent(dark = false) { FavoritesGlassBody() }
+    GlassPreviewContent(dark = false) { FavoritesGlassBody(book = sampleLongBook) }
 }
 
 @Preview(
@@ -600,7 +635,7 @@ private fun FavoritesGlassLargeText13Preview() {
 )
 @Composable
 private fun FavoritesGlassLargeText20Preview() {
-    GlassPreviewContent(dark = false) { FavoritesGlassBody() }
+    GlassPreviewContent(dark = false) { FavoritesGlassBody(book = sampleLongBook) }
 }
 
 @Preview(

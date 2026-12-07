@@ -576,3 +576,81 @@ private fun TasbihGlassLargeText13Preview() {
 private fun TasbihGlassLargeText20Preview() {
     GlassPreviewContent(dark = false) { TasbihGlassBody() }
 }
+
+@Preview(
+    name = "Favourites – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1400,
+    fontScale = 1.3f,
+)
+@Composable
+private fun FavoritesGlassLargeText13Preview() {
+    GlassPreviewContent(dark = false) { FavoritesGlassBody() }
+}
+
+@Preview(
+    name = "Favourites – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1800,
+    fontScale = 2.0f,
+)
+@Composable
+private fun FavoritesGlassLargeText20Preview() {
+    GlassPreviewContent(dark = false) { FavoritesGlassBody() }
+}
+
+@Preview(
+    name = "Favourites – empty · large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    fontScale = 1.3f,
+)
+@Composable
+private fun FavoritesEmptyGlassLargeText13Preview() {
+    GlassPreviewContent(dark = false) { FavoritesEmptyGlassBody() }
+}
+
+@Preview(
+    name = "Favourites – empty · large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1200,
+    fontScale = 2.0f,
+)
+@Composable
+private fun FavoritesEmptyGlassLargeText20Preview() {
+    GlassPreviewContent(dark = false) { FavoritesEmptyGlassBody() }
+}
+
+@Preview(
+    name = "About – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1500,
+    fontScale = 1.3f,
+)
+@Composable
+private fun AboutGlassLargeText13Preview() {
+    GlassPreviewContent(dark = false) { AboutGlassBody() }
+}
+
+@Preview(
+    name = "About – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 2000,
+    fontScale = 2.0f,
+)
+@Composable
+private fun AboutGlassLargeText20Preview() {
+    GlassPreviewContent(dark = false) { AboutGlassBody() }
+}

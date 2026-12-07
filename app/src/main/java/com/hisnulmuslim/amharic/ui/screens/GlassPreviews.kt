@@ -391,3 +391,220 @@ private fun ChapterGlassDarkPreview() {
         )
     }
 }
+
+// --- Large text --------------------------------------------------------------
+// Amharic (Ethiopic) glyphs are much taller than Latin at the same sp, so these
+// repeat each screen at Android's two common accessibility text steps: 1.3×
+// ("Large") and 2.0× ("Largest"). They exist to show whether the hero, the
+// glass cards and the chapter rows clip, ellipsize or overlap once a user
+// increases the system font size. Light only: the layout is identical in both
+// themes, and doubling every screenshot would just make the preview list long.
+
+@Composable
+private fun HomeGlassLargeTextBody() {
+    GlassPreviewContent(dark = false) {
+        HomeScreen(
+            book = sampleBook,
+            settings = sampleSettings,
+            duaOfTheDay = sampleBook.allDuas.first(),
+            onOpenChapter = {},
+            onOpenCategory = {},
+            onToggleFavorite = {},
+            onCount = {},
+            onResetCount = {},
+            onOpenFavorites = {},
+            onOpenSettings = {},
+            onOpenTasbih = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Home – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1300,
+    fontScale = 1.3f,
+)
+@Composable
+private fun HomeGlassLargeText13Preview() {
+    HomeGlassLargeTextBody()
+}
+
+@Preview(
+    name = "Home – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1600,
+    fontScale = 2.0f,
+)
+@Composable
+private fun HomeGlassLargeText20Preview() {
+    HomeGlassLargeTextBody()
+}
+
+@Composable
+private fun CategoryGlassLargeTextBody() {
+    GlassPreviewContent(dark = false) {
+        CategoryScreen(
+            book = sampleBook,
+            category = sampleBook.categories.first(),
+            onBack = {},
+            onOpenChapter = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Category – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1300,
+    fontScale = 1.3f,
+)
+@Composable
+private fun CategoryGlassLargeText13Preview() {
+    CategoryGlassLargeTextBody()
+}
+
+@Preview(
+    name = "Category – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1600,
+    fontScale = 2.0f,
+)
+@Composable
+private fun CategoryGlassLargeText20Preview() {
+    CategoryGlassLargeTextBody()
+}
+
+@Composable
+private fun ChapterGlassLargeTextBody() {
+    GlassPreviewContent(dark = false) {
+        ChapterScreen(
+            book = sampleBook,
+            chapter = sampleBook.chapters.first(),
+            settings = sampleSettings,
+            onBack = {},
+            onOpenChapter = {},
+            onToggleFavorite = {},
+            onCount = {},
+            onResetCount = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Chapter – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1300,
+    fontScale = 1.3f,
+)
+@Composable
+private fun ChapterGlassLargeText13Preview() {
+    ChapterGlassLargeTextBody()
+}
+
+@Preview(
+    name = "Chapter – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1600,
+    fontScale = 2.0f,
+)
+@Composable
+private fun ChapterGlassLargeText20Preview() {
+    ChapterGlassLargeTextBody()
+}
+
+@Composable
+private fun SettingsGlassLargeTextBody() {
+    GlassPreviewContent(dark = false) {
+        SettingsScreen(
+            settings = sampleSettings,
+            versionName = "1.2.0",
+            onBack = {},
+            onThemeMode = {},
+            onArabicSize = {},
+            onAmharicSize = {},
+            onShowArabic = {},
+            onShowTranslation = {},
+            onShowTransliteration = {},
+            onResetCounters = {},
+            onClearFavorites = {},
+            onOpenAbout = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Settings – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1500,
+    fontScale = 1.3f,
+)
+@Composable
+private fun SettingsGlassLargeText13Preview() {
+    SettingsGlassLargeTextBody()
+}
+
+@Preview(
+    name = "Settings – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1900,
+    fontScale = 2.0f,
+)
+@Composable
+private fun SettingsGlassLargeText20Preview() {
+    SettingsGlassLargeTextBody()
+}
+
+@Composable
+private fun TasbihGlassLargeTextBody() {
+    GlassPreviewContent(dark = false) {
+        TasbihScreen(
+            count = 12,
+            onCount = {},
+            onReset = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Tasbih – large text 1.3×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1000,
+    fontScale = 1.3f,
+)
+@Composable
+private fun TasbihGlassLargeText13Preview() {
+    TasbihGlassLargeTextBody()
+}
+
+@Preview(
+    name = "Tasbih – large text 2.0×",
+    group = "glass-large-text",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 1200,
+    fontScale = 2.0f,
+)
+@Composable
+private fun TasbihGlassLargeText20Preview() {
+    TasbihGlassLargeTextBody()
+}

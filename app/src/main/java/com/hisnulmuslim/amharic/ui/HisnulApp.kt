@@ -16,6 +16,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +39,10 @@ import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.data.AppSettings
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterTransition
+import com.hisnulmuslim.amharic.ui.components.DuaSheet
+import com.hisnulmuslim.amharic.ui.components.DuaSheetController
+import com.hisnulmuslim.amharic.ui.components.DuaSheetHost
+import com.hisnulmuslim.amharic.ui.components.LocalDuaSheetController
 import com.hisnulmuslim.amharic.ui.components.ErrorScreen
 import com.hisnulmuslim.amharic.ui.components.LoadingScreen
 import com.hisnulmuslim.amharic.ui.components.MessageScreen
@@ -49,6 +54,8 @@ import com.hisnulmuslim.amharic.ui.screens.FavoritesScreen
 import com.hisnulmuslim.amharic.ui.screens.HomeScreen
 import com.hisnulmuslim.amharic.ui.screens.SettingsScreen
 import com.hisnulmuslim.amharic.ui.screens.TasbihScreen
+import com.hisnulmuslim.amharic.ui.sheets.FavoritesSheetBody
+import com.hisnulmuslim.amharic.ui.sheets.SearchSheetBody
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 
 private object Routes {
@@ -148,157 +155,186 @@ private fun AppNavigation(
         fadeOut(tween(200))
     }
 
-    // The shared-element host: it owns the overlay the morphing card is drawn
-    // in, and has to wrap the NavHost so both ends of a transition — the card in
-    // the list and the header in the reader — can find each other.
-    SharedTransitionLayout {
-        // NavHost's builder lambdas are not inline, so the SharedTransitionScope
-        // receiver does not reach the destinations: hold it and hand it down.
-        val shared = this
+    val sheetController = remember { DuaSheetController() }
 
-        NavHost(
-            navController = navController,
-            startDestination = Routes.HOME,
-            enterTransition = {
-                slideInHorizontally(
-                    animationSpec = tween(320, easing = FastOutSlowInEasing),
-                ) { width -> width / 10 } + fadeIn(tween(240))
-            },
-            exitTransition = { fadeOut(tween(160)) },
-            popEnterTransition = { fadeIn(tween(220)) },
-            popExitTransition = {
-                slideOutHorizontally(
-                    animationSpec = tween(280, easing = FastOutSlowInEasing),
-                ) { width -> width / 10 } + fadeOut(tween(200))
-            },
-        ) {
-            composable(Routes.HOME, popEnterTransition = calmEnter) {
-                HomeScreen(
-                    book = book,
-                    settings = settings,
-                    duaOfTheDay = book.allDuas.firstOrNull { it.id == viewModel.duaOfTheDayId },
-                    onOpenChapter = { navController.navigate(Routes.chapter(it)) },
-                    onOpenCategory = { navController.navigate(Routes.category(it)) },
-                    onToggleFavorite = viewModel::toggleFavorite,
-                    onCount = { viewModel.incrementCounter(it.id, it.repeat) },
-                    onResetCount = viewModel::resetCounter,
-                    onOpenFavorites = { navController.navigate(Routes.FAVORITES) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onOpenTasbih = { navController.navigate(Routes.TASBIH) },
-                    // One instance per destination: a fresh object on every
-                    // recomposition would churn every card's parameters.
-                    transition = remember(shared) { ChapterTransition(shared, this) },
-                    entranceGate = homeEntrance,
-                )
-            }
-
-            composable(
-                route = Routes.CATEGORY,
-                arguments = listOf(navArgument("categoryId") { type = NavType.StringType }),
-                popEnterTransition = calmEnter,
-            ) { entry ->
-                val categoryId = entry.arguments?.getString("categoryId").orEmpty()
-                val category = book.category(categoryId)
-                if (category == null) {
-                    MessageScreen(
-                        title = stringResource(R.string.category_not_found),
-                        body = stringResource(R.string.category_not_found_body),
-                        actionLabel = stringResource(R.string.back),
-                        onAction = { navController.popBackStack() },
-                    )
-                } else {
-                    CategoryScreen(
+    CompositionLocalProvider(LocalDuaSheetController provides sheetController) {
+        // Sheets are hosted above the navigation graph, so raising one leaves the
+        // reader composed underneath and the page can recede behind it.
+        DuaSheetHost(
+            controller = sheetController,
+            sheet = { open ->
+                when (open) {
+                    DuaSheet.SEARCH -> SearchSheetBody(
                         book = book,
-                        category = category,
-                        onBack = { navController.popBackStack() },
-                        onOpenChapter = { navController.navigate(Routes.chapter(it)) },
-                        // One instance per destination: a fresh object on every
-                    // recomposition would churn every card's parameters.
-                    transition = remember(shared) { ChapterTransition(shared, this) },
-                        entranceGate = categoryEntrance,
-                    )
-                }
-            }
-
-            composable(
-                route = Routes.CHAPTER,
-                arguments = listOf(navArgument("chapterId") { type = NavType.IntType }),
-                enterTransition = calmEnter,
-                exitTransition = calmExit,
-                popEnterTransition = calmEnter,
-                popExitTransition = calmExit,
-            ) { entry ->
-                val chapterId = entry.arguments?.getInt("chapterId") ?: 0
-                val chapter = book.chapter(chapterId)
-                if (chapter == null) {
-                    MessageScreen(
-                        title = stringResource(R.string.chapter_not_found),
-                        body = stringResource(R.string.chapter_not_found_body),
-                        actionLabel = stringResource(R.string.back),
-                        onAction = { navController.popBackStack() },
-                    )
-                } else {
-                    ChapterScreen(
-                        book = book,
-                        chapter = chapter,
                         settings = settings,
-                        onBack = { navController.popBackStack() },
-                        onOpenChapter = { navController.navigate(Routes.chapter(it)) },
                         onToggleFavorite = viewModel::toggleFavorite,
                         onCount = { viewModel.incrementCounter(it.id, it.repeat) },
                         onResetCount = viewModel::resetCounter,
-                        // One instance per destination: a fresh object on every
-                    // recomposition would churn every card's parameters.
-                    transition = remember(shared) { ChapterTransition(shared, this) },
+                    )
+
+                    DuaSheet.FAVORITES -> FavoritesSheetBody(
+                        book = book,
+                        settings = settings,
+                        onToggleFavorite = viewModel::toggleFavorite,
+                        onCount = { viewModel.incrementCounter(it.id, it.repeat) },
+                        onResetCount = viewModel::resetCounter,
                     )
                 }
-            }
+            },
+        ) {
+            // The shared-element host: it owns the overlay the morphing card is
+            // drawn in, and has to wrap the NavHost so both ends of a transition —
+            // the card in the list and the header in the reader — find each other.
+            SharedTransitionLayout {
+                // NavHost's builder lambdas are not inline, so the SharedTransitionScope
+                // receiver does not reach the destinations: hold it and hand it down.
+                val shared = this
 
-            composable(Routes.FAVORITES) {
-                FavoritesScreen(
-                    book = book,
-                    settings = settings,
-                    onBack = { navController.popBackStack() },
-                    onToggleFavorite = viewModel::toggleFavorite,
-                    onCount = { viewModel.incrementCounter(it.id, it.repeat) },
-                    onResetCount = viewModel::resetCounter,
-                )
-            }
-
-            composable(Routes.SETTINGS) {
-                SettingsScreen(
-                    settings = settings,
-                    versionName = appVersion,
-                    onBack = { navController.popBackStack() },
-                    onThemeMode = viewModel::setThemeMode,
-                    onArabicSize = viewModel::setArabicSize,
-                    onAmharicSize = viewModel::setAmharicSize,
-                    onShowArabic = viewModel::setShowArabic,
-                    onShowTranslation = viewModel::setShowTranslation,
-                    onShowTransliteration = viewModel::setShowTransliteration,
-                    onResetCounters = viewModel::resetAllCounters,
-                    onClearFavorites = viewModel::clearFavorites,
-                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                )
-            }
-
-            composable(Routes.ABOUT) {
-                AboutScreen(
-                    appVersion = appVersion,
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable(Routes.TASBIH) {
-                TasbihScreen(
-                    count = settings.tasbihCount,
-                    onCount = { target ->
-                        val next = (settings.tasbihCount + 1).coerceAtMost(target)
-                        viewModel.setTasbihCount(next)
+                NavHost(
+                    navController = navController,
+                    startDestination = Routes.HOME,
+                    enterTransition = {
+                        slideInHorizontally(
+                            animationSpec = tween(320, easing = FastOutSlowInEasing),
+                        ) { width -> width / 10 } + fadeIn(tween(240))
                     },
-                    onReset = { viewModel.setTasbihCount(0) },
-                    onBack = { navController.popBackStack() },
-                )
+                    exitTransition = { fadeOut(tween(160)) },
+                    popEnterTransition = { fadeIn(tween(220)) },
+                    popExitTransition = {
+                        slideOutHorizontally(
+                            animationSpec = tween(280, easing = FastOutSlowInEasing),
+                        ) { width -> width / 10 } + fadeOut(tween(200))
+                    },
+                ) {
+                    composable(Routes.HOME, popEnterTransition = calmEnter) {
+                        HomeScreen(
+                            book = book,
+                            settings = settings,
+                            duaOfTheDay = book.allDuas.firstOrNull { it.id == viewModel.duaOfTheDayId },
+                            onOpenChapter = { navController.navigate(Routes.chapter(it)) },
+                            onOpenCategory = { navController.navigate(Routes.category(it)) },
+                            onToggleFavorite = viewModel::toggleFavorite,
+                            onCount = { viewModel.incrementCounter(it.id, it.repeat) },
+                            onResetCount = viewModel::resetCounter,
+                            onOpenFavorites = { navController.navigate(Routes.FAVORITES) },
+                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                            onOpenTasbih = { navController.navigate(Routes.TASBIH) },
+                            // One instance per destination: a fresh object on every
+                            // recomposition would churn every card's parameters.
+                            transition = remember(shared) { ChapterTransition(shared, this) },
+                            entranceGate = homeEntrance,
+                        )
+                    }
+
+                    composable(
+                        route = Routes.CATEGORY,
+                        arguments = listOf(navArgument("categoryId") { type = NavType.StringType }),
+                        popEnterTransition = calmEnter,
+                    ) { entry ->
+                        val categoryId = entry.arguments?.getString("categoryId").orEmpty()
+                        val category = book.category(categoryId)
+                        if (category == null) {
+                            MessageScreen(
+                                title = stringResource(R.string.category_not_found),
+                                body = stringResource(R.string.category_not_found_body),
+                                actionLabel = stringResource(R.string.back),
+                                onAction = { navController.popBackStack() },
+                            )
+                        } else {
+                            CategoryScreen(
+                                book = book,
+                                category = category,
+                                onBack = { navController.popBackStack() },
+                                onOpenChapter = { navController.navigate(Routes.chapter(it)) },
+                                // One instance per destination: a fresh object on every
+                            // recomposition would churn every card's parameters.
+                            transition = remember(shared) { ChapterTransition(shared, this) },
+                                entranceGate = categoryEntrance,
+                            )
+                        }
+                    }
+
+                    composable(
+                        route = Routes.CHAPTER,
+                        arguments = listOf(navArgument("chapterId") { type = NavType.IntType }),
+                        enterTransition = calmEnter,
+                        exitTransition = calmExit,
+                        popEnterTransition = calmEnter,
+                        popExitTransition = calmExit,
+                    ) { entry ->
+                        val chapterId = entry.arguments?.getInt("chapterId") ?: 0
+                        val chapter = book.chapter(chapterId)
+                        if (chapter == null) {
+                            MessageScreen(
+                                title = stringResource(R.string.chapter_not_found),
+                                body = stringResource(R.string.chapter_not_found_body),
+                                actionLabel = stringResource(R.string.back),
+                                onAction = { navController.popBackStack() },
+                            )
+                        } else {
+                            ChapterScreen(
+                                book = book,
+                                chapter = chapter,
+                                settings = settings,
+                                onBack = { navController.popBackStack() },
+                                onOpenChapter = { navController.navigate(Routes.chapter(it)) },
+                                onToggleFavorite = viewModel::toggleFavorite,
+                                onCount = { viewModel.incrementCounter(it.id, it.repeat) },
+                                onResetCount = viewModel::resetCounter,
+                                // One instance per destination: a fresh object on every
+                            // recomposition would churn every card's parameters.
+                            transition = remember(shared) { ChapterTransition(shared, this) },
+                            )
+                        }
+                    }
+
+                    composable(Routes.FAVORITES) {
+                        FavoritesScreen(
+                            book = book,
+                            settings = settings,
+                            onBack = { navController.popBackStack() },
+                            onToggleFavorite = viewModel::toggleFavorite,
+                            onCount = { viewModel.incrementCounter(it.id, it.repeat) },
+                            onResetCount = viewModel::resetCounter,
+                        )
+                    }
+
+                    composable(Routes.SETTINGS) {
+                        SettingsScreen(
+                            settings = settings,
+                            versionName = appVersion,
+                            onBack = { navController.popBackStack() },
+                            onThemeMode = viewModel::setThemeMode,
+                            onArabicSize = viewModel::setArabicSize,
+                            onAmharicSize = viewModel::setAmharicSize,
+                            onShowArabic = viewModel::setShowArabic,
+                            onShowTranslation = viewModel::setShowTranslation,
+                            onShowTransliteration = viewModel::setShowTransliteration,
+                            onResetCounters = viewModel::resetAllCounters,
+                            onClearFavorites = viewModel::clearFavorites,
+                            onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                        )
+                    }
+
+                    composable(Routes.ABOUT) {
+                        AboutScreen(
+                            appVersion = appVersion,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable(Routes.TASBIH) {
+                        TasbihScreen(
+                            count = settings.tasbihCount,
+                            onCount = { target ->
+                                val next = (settings.tasbihCount + 1).coerceAtMost(target)
+                                viewModel.setTasbihCount(next)
+                            },
+                            onReset = { viewModel.setTasbihCount(0) },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
             }
         }
     }

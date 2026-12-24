@@ -26,6 +26,17 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   shrink on the way out) while the card itself resizes on a damped spring, the chips cross-fade
   their colour and stand their icon up as they switch, and the reader re-pins the line you were
   reading so a toggle above the fold cannot throw you to another dua.
+* **Search and favourites as sheets over the reader**: the reader header now carries search and
+  favourites, and both come up as a modal sheet instead of a new screen, so the page you were
+  reading stays composed behind them and keeps its place. The sheet is a custom host rather than
+  `ModalBottomSheet`: one `0f→1f` progress drives the scrim (`0.42` at full), the page behind
+  (scale `1f→0.97f`, corners `0→20dp`) and the pane's own offset, so a half-finished drag leaves
+  everything halfway. Top corners are `28dp`, the handle is a 36×4 pill, and dragging or flicking
+  it down dismisses — as does tapping the scrim or the back gesture. The search field takes focus
+  on open and lifts with the keyboard (`imePadding`), and matches reorder on a damped spring
+  (`Modifier.animateItem`), so narrowing a query slides the survivors up and fades the rest out
+  instead of swapping the list. The favourites list is now shared between the sheet and the full
+  screen, so un-favouriting animates in both.
 * **Tasbih dial is a real instrument**: the counter's ring is now drawn by hand (`Canvas` +
   `drawArc` with a rounded cap) and animated by a damped spring (`0.72` / `StiffnessMedium`), so it
   gains weight on every count instead of snapping, and unwinds smoothly when the counter is reset.

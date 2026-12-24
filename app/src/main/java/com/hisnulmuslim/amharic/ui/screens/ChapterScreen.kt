@@ -20,9 +20,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,7 @@ import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterBadge
 import com.hisnulmuslim.amharic.ui.components.ChapterTransition
 import com.hisnulmuslim.amharic.ui.components.DuaCard
+import com.hisnulmuslim.amharic.ui.components.ReaderDisplayBar
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
 import com.hisnulmuslim.amharic.ui.components.chapterBadgeSharedElement
 import com.hisnulmuslim.amharic.ui.components.chapterCardBounds
@@ -73,6 +78,41 @@ fun ChapterScreen(
     } else {
         val accentIndex = book.categories.indexOfFirst { it.id == chapter.categoryId }.coerceAtLeast(0)
         categoryAccent(accentIndex, isLightTheme()).first
+    }
+
+    // Reader-local display toggles: seeded from the reading settings so the
+    // page opens the way Settings says, then left alone — flipping them here
+    // does not rewrite the app-wide defaults.
+    var showTransliteration by rememberSaveable { mutableStateOf(settings.showTransliteration) }
+    var showTranslation by rememberSaveable { mutableStateOf(settings.showTranslation) }
+    var showSource by rememberSaveable { mutableStateOf(false) }
+    val cardSettings = remember(showTransliteration, showTranslation, settings) {
+        settings.copy(
+            showTransliteration = showTransliteration,
+            showTranslation = showTranslation,
+        )
+    }
+    val sourceLabel = remember(book, chapter) {
+        buildString {
+            append(book.category(chapter.categoryId)?.title.orEmpty())
+            if (isNotEmpty()) append(" · ")
+            append(chapter.title)
+        }
+    }
+
+    // Scroll anchor: remember where the reader was before a toggle changes the
+    // height of the cards around it, and re-pin that line once the new sizes
+    // are laid out. Cards are keyed on dua id, so the list keeps its identity
+    // and only the offset needs a nudge.
+    var anchorRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(anchorRequest) {
+        val request = anchorRequest ?: return@LaunchedEffect
+        listState.requestScrollToItem(request.first, request.second)
+        anchorRequest = null
+    }
+    fun onDisplayToggle(change: () -> Unit) {
+        anchorRequest = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        change()
     }
 
     Scaffold(
@@ -158,15 +198,36 @@ fun ChapterScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // First item rather than a fixed bar: the reader keeps its habit of
+            // scrolling under the frosted header, and the chips sit where the
+            // eye starts a chapter.
+            item(key = "display-bar") {
+                ReaderDisplayBar(
+                    showTransliteration = showTransliteration,
+                    showTranslation = showTranslation,
+                    showSource = showSource,
+                    onToggleTransliteration = {
+                        onDisplayToggle { showTransliteration = !showTransliteration }
+                    },
+                    onToggleTranslation = {
+                        onDisplayToggle { showTranslation = !showTranslation }
+                    },
+                    onToggleSource = {
+                        onDisplayToggle { showSource = !showSource }
+                    },
+                )
+            }
             items(items = chapter.duas, key = { dua: Dua -> dua.id }) { dua ->
                 DuaCard(
                     dua = dua,
-                    settings = settings,
+                    settings = cardSettings,
                     isFavorite = settings.favorites.contains(dua.id),
                     count = settings.counters[dua.id] ?: 0,
                     onToggleFavorite = { onToggleFavorite(dua.id) },
                     onCount = { onCount(dua) },
                     onResetCount = { onResetCount(dua.id) },
+                    showSource = showSource,
+                    source = sourceLabel,
                 )
             }
             item(key = "footer") {

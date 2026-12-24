@@ -3,10 +3,18 @@ package com.hisnulmuslim.amharic.ui.components
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -43,6 +51,7 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Home
@@ -655,6 +664,17 @@ private fun ActionIcon(
     }
 }
 
+/**
+ * A reader section opening or closing. The fade is shorter than the size
+ * change on purpose: the text appears while the card is still growing, and
+ * leaves sooner on the way out, so neither direction waits on the other.
+ */
+private val sectionEnter: EnterTransition =
+    fadeIn(tween(220)) + expandVertically(tween(260, easing = FastOutSlowInEasing))
+
+private val sectionExit: ExitTransition =
+    fadeOut(tween(150)) + shrinkVertically(tween(220, easing = FastOutSlowInEasing))
+
 @Composable
 fun DuaCard(
     dua: Dua,
@@ -666,6 +686,10 @@ fun DuaCard(
     onResetCount: () -> Unit,
     modifier: Modifier = Modifier,
     showChapter: Boolean = false,
+    /** Shows the dua's source caption at the foot of the card. */
+    showSource: Boolean = false,
+    /** Text for that caption, e.g. "ምንጭ · ምድብ · ምዕራፍ". */
+    source: String? = null,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -674,7 +698,14 @@ fun DuaCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(tween(260))
+            // Surrounding cards glide instead of jumping when a section opens
+            // or closes; the damped spring keeps the settle calm.
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
             .glass(RoundedCornerShape(26.dp)),
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
@@ -698,66 +729,111 @@ fun DuaCard(
                 BookmarkButton(isFavorite = isFavorite, onToggle = onToggleFavorite)
             }
 
-            if (settings.showArabic && dua.arabic.isNotBlank()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f),
-                                ),
-                            ),
-                        )
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f),
-                            RoundedCornerShape(20.dp),
-                        ),
-                ) {
-                    Text(
-                        text = dua.arabic,
+            AnimatedVisibility(
+                visible = settings.showArabic && dua.arabic.isNotBlank(),
+                enter = sectionEnter,
+                exit = sectionExit,
+            ) {
+                Column {
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        style = arabicTextStyle(settings.arabicSize),
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f),
+                                    ),
+                                ),
+                            )
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f),
+                                RoundedCornerShape(20.dp),
+                            ),
+                    ) {
+                        Text(
+                            text = dua.arabic,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 16.dp),
+                            style = arabicTextStyle(settings.arabicSize),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                }
+            }
+
+            AnimatedVisibility(
+                visible = settings.showTransliteration && dua.transliteration.isNotBlank(),
+                enter = sectionEnter,
+                exit = sectionExit,
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.transliteration),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = dua.transliteration,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = (settings.amharicSize - 1f).coerceAtLeast(12f).sp,
+                            lineHeight = ((settings.amharicSize - 1f).coerceAtLeast(12f) * 1.8f).sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Justify,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                }
+            }
+
+            AnimatedVisibility(
+                visible = settings.showTranslation,
+                enter = sectionEnter,
+                exit = sectionExit,
+            ) {
+                Column {
+                    Text(
+                        text = dua.amharic,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = settings.amharicSize.sp,
+                            lineHeight = (settings.amharicSize * 1.75f).sp,
+                        ),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(14.dp))
             }
 
-            if (settings.showTransliteration && dua.transliteration.isNotBlank()) {
-                Text(
-                    text = stringResource(R.string.transliteration),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = dua.transliteration,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = (settings.amharicSize - 1f).coerceAtLeast(12f).sp,
-                        lineHeight = ((settings.amharicSize - 1f).coerceAtLeast(12f) * 1.8f).sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Justify,
-                )
-                Spacer(Modifier.height(14.dp))
-            }
-
-            if (settings.showTranslation) {
-                Text(
-                    text = dua.amharic,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = settings.amharicSize.sp,
-                        lineHeight = (settings.amharicSize * 1.75f).sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(12.dp))
+            // The source caption a printed page would carry as a footnote.
+            AnimatedVisibility(
+                visible = showSource && !source.isNullOrBlank(),
+                enter = sectionEnter,
+                exit = sectionExit,
+            ) {
+                Row(
+                    modifier = Modifier.padding(bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f),
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = source.orEmpty(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
 
             Box(

@@ -19,6 +19,13 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   and a cream-to-mint rim in the dark one, so it clears WCAG AA non-text contrast (3:1) against
   the pane instead of fading into it. The heroes keep their decorative white rim, and a new JVM
   test composites the glass film over each theme and guards card text at 4.5:1 and the rim at 3:1.
+* **Reader display toggles**: the dua reader now carries three chips of its own — አነባበብ,
+  ትርጉም and ምንጭ — so the transliteration, the translation and a source caption can be turned on and
+  off without leaving the page (they seed from the reading settings and stay local to the visit).
+  Sections open and close with `AnimatedVisibility` (fade + expand on the way in, quicker fade +
+  shrink on the way out) while the card itself resizes on a damped spring, the chips cross-fade
+  their colour and stand their icon up as they switch, and the reader re-pins the line you were
+  reading so a toggle above the fold cannot throw you to another dua.
 * **Tasbih dial is a real instrument**: the counter's ring is now drawn by hand (`Canvas` +
   `drawArc` with a rounded cap) and animated by a damped spring (`0.72` / `StiffnessMedium`), so it
   gains weight on every count instead of snapping, and unwinds smoothly when the counter is reset.

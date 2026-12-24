@@ -147,6 +147,13 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     /** Frosts the bar once the content underneath starts to scroll. */
     frosted: Boolean = false,
+    /** Extra modifiers for the title itself (the shared-element key, in the reader). */
+    titleModifier: Modifier = Modifier,
+    /**
+     * Optional leading medallion, shown before the title block. The dua reader
+     * passes its chapter number here so the number can travel from the card.
+     */
+    badge: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     // Fade the glass in with the scroll so the bar is invisible at the top.
@@ -191,6 +198,10 @@ fun ScreenHeader(
             }
             Spacer(Modifier.width(12.dp))
         }
+        if (badge != null) {
+            badge()
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             if (kicker != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,6 +223,7 @@ fun ScreenHeader(
             }
             Text(
                 text = title,
+                modifier = titleModifier,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
@@ -388,11 +400,18 @@ fun ChapterRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     accent: Color? = null,
+    /**
+     * When the row is shown inside navigation, this links it to the dua reader
+     * so the row, its title and its medallion can morph into the reader header.
+     * Previews and screenshot bodies leave it null and render the row as-is.
+     */
+    transition: ChapterTransition? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val tint = accent ?: MaterialTheme.colorScheme.primary
     Row(
         modifier = modifier
+            .chapterCardBounds(transition, chapter.id)
             .fillMaxWidth()
             .clickable(
                 interactionSource = interaction,
@@ -403,27 +422,16 @@ fun ChapterRow(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .background(
-                    Brush.linearGradient(
-                        listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.08f)),
-                    ),
-                    RoundedCornerShape(14.dp),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = chapter.id.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = tint,
-            )
-        }
+        ChapterBadge(
+            chapterId = chapter.id,
+            tint = tint,
+            modifier = Modifier.chapterBadgeSharedElement(transition, chapter.id),
+        )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = chapter.title,
+                modifier = Modifier.chapterTitleSharedElement(transition, chapter.id),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -442,6 +450,36 @@ fun ChapterRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             modifier = Modifier.size(15.dp),
+        )
+    }
+}
+
+/**
+ * The numbered medallion on a chapter card. Split out of [ChapterRow] so the
+ * dua reader header can render the very same shape: the shared-element morph
+ * only looks seamless when both ends are the same drawing.
+ */
+@Composable
+fun ChapterBadge(
+    chapterId: Int,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(42.dp)
+            .background(
+                Brush.linearGradient(
+                    listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.08f)),
+                ),
+                RoundedCornerShape(14.dp),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = chapterId.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            color = tint,
         )
     }
 }

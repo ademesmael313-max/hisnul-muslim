@@ -31,6 +31,7 @@ import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
+import com.hisnulmuslim.amharic.ui.components.ChapterTransition
 import com.hisnulmuslim.amharic.ui.components.EmptyState
 import com.hisnulmuslim.amharic.ui.components.EntranceGate
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
@@ -56,10 +57,13 @@ fun CategoryScreen(
     onOpenChapter: (Int) -> Unit,
     // Preview seed: opens the screen part-way down so the frozen header shows.
     initialScrollIndex: Int = 0,
+    /** Links the chapter rows to the reader. Null outside navigation. */
+    transition: ChapterTransition? = null,
+    // Held by the navigation host, so coming back from a chapter does not
+    // replay the hero entrance underneath the shared-element morph.
+    entranceGate: EntranceGate = rememberEntranceGate(),
 ) {
     val sidePadding = contentSidePadding()
-    // The hero sits in a lazy item, so its entrance is gated by the screen.
-    val entranceGate = rememberEntranceGate()
     val chapters = book.chaptersOf(category.id)
     val duas = chapters.sumOf { it.duas.size }
     val light = isLightTheme()
@@ -131,6 +135,7 @@ fun CategoryScreen(
                                     categoryTitle = category.title,
                                     onClick = { onOpenChapter(chapter.id) },
                                     accent = accent,
+                                    transition = transition,
                                 )
                                 if (index != chapters.lastIndex) {
                                     HorizontalDivider(

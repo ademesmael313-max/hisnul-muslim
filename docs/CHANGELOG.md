@@ -19,6 +19,12 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   and a cream-to-mint rim in the dark one, so it clears WCAG AA non-text contrast (3:1) against
   the pane instead of fading into it. The heroes keep their decorative white rim, and a new JVM
   test composites the glass film over each theme and guards card text at 4.5:1 and the rim at 3:1.
+* **Tasbih dial is a real instrument**: the counter's ring is now drawn by hand (`Canvas` +
+  `drawArc` with a rounded cap) and animated by a damped spring (`0.72` / `StiffnessMedium`), so it
+  gains weight on every count instead of snapping, and unwinds smoothly when the counter is reset.
+  A tap dips the glass to `0.94`, fires a light haptic and rolls the digit up (140 ms slide + fade,
+  direction-aware, so a reset rolls it back down). Reaching the target fires a stronger haptic and a
+  single calm gold ring that widens and fades over 450 ms.
 * **Chapter cards morph into the reader**: opening a chapter is now a shared-element transition
   (`SharedTransitionLayout`). The card's surface, its chapter title and its numbered medallion
   travel into the reader header on a damped spring (`Spring.DampingRatioNoBouncy` +

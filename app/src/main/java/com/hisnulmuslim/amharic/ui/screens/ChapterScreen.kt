@@ -33,11 +33,18 @@ import com.hisnulmuslim.amharic.data.AppSettings
 import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
+import com.hisnulmuslim.amharic.ui.components.ChapterBadge
+import com.hisnulmuslim.amharic.ui.components.ChapterTransition
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
+import com.hisnulmuslim.amharic.ui.components.chapterBadgeSharedElement
+import com.hisnulmuslim.amharic.ui.components.chapterCardBounds
+import com.hisnulmuslim.amharic.ui.components.chapterTitleSharedElement
 import com.hisnulmuslim.amharic.ui.components.contentSidePadding
 import com.hisnulmuslim.amharic.ui.components.glass
 import com.hisnulmuslim.amharic.ui.components.glassBackdrop
+import com.hisnulmuslim.amharic.ui.components.isLightTheme
+import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
 @Composable
 fun ChapterScreen(
@@ -51,6 +58,8 @@ fun ChapterScreen(
     onResetCount: (Int) -> Unit,
     // Preview seed: opens the screen part-way down so the frozen header shows.
     initialScrollIndex: Int = 0,
+    /** Links this header to the chapter card that opened it. Null outside navigation. */
+    transition: ChapterTransition? = null,
 ) {
     val index = book.chapters.indexOfFirst { it.id == chapter.id }
     val previous = book.chapters.getOrNull(index - 1)
@@ -58,6 +67,13 @@ fun ChapterScreen(
     val sidePadding = contentSidePadding()
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
+    // The medallion has to arrive in the same colour it left the card in.
+    val badgeTint = if (transition == null) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        val accentIndex = book.categories.indexOfFirst { it.id == chapter.categoryId }.coerceAtLeast(0)
+        categoryAccent(accentIndex, isLightTheme()).first
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -68,6 +84,21 @@ fun ChapterScreen(
                     stringResource(R.string.duas_count, chapter.duas.size),
                 onBack = onBack,
                 frosted = scrolled,
+                modifier = Modifier.chapterCardBounds(transition, chapter.id),
+                titleModifier = Modifier.chapterTitleSharedElement(transition, chapter.id),
+                // The medallion is what makes the header the far end of the
+                // card: without it the title would land next to nothing.
+                badge = if (transition == null) {
+                    null
+                } else {
+                    {
+                        ChapterBadge(
+                            chapterId = chapter.id,
+                            tint = badgeTint,
+                            modifier = Modifier.chapterBadgeSharedElement(transition, chapter.id),
+                        )
+                    }
+                },
             )
         },
         bottomBar = {

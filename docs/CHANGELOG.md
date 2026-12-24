@@ -19,6 +19,15 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   and a cream-to-mint rim in the dark one, so it clears WCAG AA non-text contrast (3:1) against
   the pane instead of fading into it. The heroes keep their decorative white rim, and a new JVM
   test composites the glass film over each theme and guards card text at 4.5:1 and the rim at 3:1.
+* **Chapter cards morph into the reader**: opening a chapter is now a shared-element transition
+  (`SharedTransitionLayout`). The card's surface, its chapter title and its numbered medallion
+  travel into the reader header on a damped spring (`Spring.DampingRatioNoBouncy` +
+  `Spring.StiffnessMediumLow`), and the system back gesture flies them back into the exact card
+  they came from. Nothing inside the card is re-laid out mid-flight — the bounds are scaled, not
+  the type — so the Arabic never reflows. The page transitions underneath were reduced to a
+  cross-dissolve so they do not drag the card off its path. This bumped the Compose BOM to
+  `2024.09.00` (Compose 1.7, Material3 1.3.0), which is where `SharedTransitionLayout` landed,
+  and re-recorded the screenshot baselines with that renderer.
 
 
 ### Added

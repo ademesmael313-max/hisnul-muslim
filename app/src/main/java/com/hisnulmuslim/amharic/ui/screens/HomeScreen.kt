@@ -65,6 +65,7 @@ import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.CategoryCard
 import com.hisnulmuslim.amharic.ui.components.ChapterRow
+import com.hisnulmuslim.amharic.ui.components.ChapterTransition
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.EmptyState
 import com.hisnulmuslim.amharic.ui.components.EntranceGate
@@ -105,10 +106,13 @@ fun HomeScreen(
     // search result set or part-way down the list so those states can be seen.
     initialQuery: String = "",
     initialScrollIndex: Int = 0,
+    /** Links the chapter rows to the reader. Null outside navigation. */
+    transition: ChapterTransition? = null,
+    // Held by the navigation host, so coming back from a chapter does not
+    // replay every entrance underneath the shared-element morph.
+    entranceGate: EntranceGate = rememberEntranceGate(),
 ) {
     val sidePadding = contentSidePadding()
-    // Item state dies with the lazy item, so entrances are gated per screen.
-    val entranceGate = rememberEntranceGate()
     var query by rememberSaveable { mutableStateOf(initialQuery) }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
@@ -253,6 +257,7 @@ fun HomeScreen(
                             chapters = chapters,
                             accentIndex = accentIndex[category.id] ?: 0,
                             onOpenChapter = onOpenChapter,
+                            transition = transition,
                         )
                     }
                 }
@@ -357,6 +362,7 @@ private fun ChapterGroup(
     chapters: List<Chapter>,
     accentIndex: Int,
     onOpenChapter: (Int) -> Unit,
+    transition: ChapterTransition? = null,
 ) {
     val light = isLightTheme()
     val (accent, _) = categoryAccent(accentIndex, light)
@@ -382,6 +388,7 @@ private fun ChapterGroup(
                         categoryTitle = category.title,
                         onClick = { onOpenChapter(chapter.id) },
                         accent = accent,
+                        transition = transition,
                     )
                     if (index != chapters.lastIndex) {
                         HorizontalDivider(

@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
  * These render the same bodies the `@Preview` set uses, on the JVM through
  * Robolectric, so no emulator is needed: the emulator tour shows the screens,
  * this test notices when they change. The states and scroll seeds mirror the
- * previews (Home 7, Category 4, Chapter 2, Favourites 3) so a preview and a
+ * previews (Home 7, Category 4, Chapter 2, Favourites 3, two sheets) so a preview and a
  * baseline show the same thing.
  *
  * Record after an intentional UI change: `./gradlew recordRoborazziDebug`
@@ -141,6 +141,24 @@ class GlassScreenshotTest {
     @Test
     fun favouritesEmptyDark() = capture("favourites-empty", dark = true) {
         FavoritesEmptyGlassBody()
+    }
+
+    // --- Sheets -------------------------------------------------------------
+
+    @Test
+    fun searchSheetLight() = capture("sheet-search", dark = false) { SearchSheetGlassBody() }
+
+    @Test
+    fun searchSheetDark() = capture("sheet-search", dark = true) { SearchSheetGlassBody() }
+
+    @Test
+    fun favoritesSheetLight() = capture("sheet-favorites", dark = false) {
+        FavoritesSheetGlassBody()
+    }
+
+    @Test
+    fun favoritesSheetDark() = capture("sheet-favorites", dark = true) {
+        FavoritesSheetGlassBody()
     }
 
     // --- Settings and tasbih ------------------------------------------------

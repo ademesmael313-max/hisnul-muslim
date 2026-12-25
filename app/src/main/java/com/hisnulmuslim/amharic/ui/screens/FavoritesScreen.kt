@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +41,6 @@ fun FavoritesScreen(
 ) {
     val sidePadding = contentSidePadding()
     val favorites = book.allDuas.filter { settings.favorites.contains(it.id) }
-    val byChapter = favorites.groupBy { it.chapterId }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
@@ -59,46 +59,79 @@ fun FavoritesScreen(
             )
         },
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .glassBackdrop(),
-            state = listState,
+        FavoritesList(
+            book = book,
+            settings = settings,
+            onToggleFavorite = onToggleFavorite,
+            onCount = onCount,
+            onResetCount = onResetCount,
             contentPadding = PaddingValues(
                 start = sidePadding,
                 end = sidePadding,
                 top = innerPadding.calculateTopPadding() + 4.dp,
                 bottom = innerPadding.calculateBottomPadding() + 28.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (favorites.isEmpty()) {
-                item(key = "empty") {
-                    EmptyState(
-                        title = stringResource(R.string.favorites_empty),
-                        hint = stringResource(R.string.favorites_empty_hint),
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBackdrop(),
+            state = listState,
+        )
+    }
+}
+
+/**
+ * The favourites list itself, shared by the full screen and the reader's sheet
+ * so both show exactly the same sections, order and cards.
+ */
+@Composable
+fun FavoritesList(
+    book: DuaBook,
+    settings: AppSettings,
+    onToggleFavorite: (Int) -> Unit,
+    onCount: (Dua) -> Unit,
+    onResetCount: (Int) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+) {
+    val favorites = book.allDuas.filter { settings.favorites.contains(it.id) }
+    val byChapter = favorites.groupBy { it.chapterId }
+
+    LazyColumn(
+        modifier = modifier,
+        state = state,
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (favorites.isEmpty()) {
+            item(key = "empty") {
+                EmptyState(
+                    title = stringResource(R.string.favorites_empty),
+                    hint = stringResource(R.string.favorites_empty_hint),
+                )
+            }
+        } else {
+            byChapter.forEach { (chapterId, duas) ->
+                item(key = "chapter-$chapterId") {
+                    SectionHeader(
+                        title = duas.first().chapterTitle,
+                        trailing = stringResource(R.string.duas_count, duas.size),
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
-            } else {
-                byChapter.forEach { (chapterId, duas) ->
-                    item(key = "chapter-$chapterId") {
-                        SectionHeader(
-                            title = duas.first().chapterTitle,
-                            trailing = stringResource(R.string.duas_count, duas.size),
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
-                    }
-                    items(items = duas, key = { dua: Dua -> dua.id }) { dua ->
-                        DuaCard(
-                            dua = dua,
-                            settings = settings,
-                            isFavorite = true,
-                            count = settings.counters[dua.id] ?: 0,
-                            onToggleFavorite = { onToggleFavorite(dua.id) },
-                            onCount = { onCount(dua) },
-                            onResetCount = { onResetCount(dua.id) },
-                        )
-                    }
+                items(items = duas, key = { dua: Dua -> dua.id }) { dua ->
+                    DuaCard(
+                        dua = dua,
+                        settings = settings,
+                        isFavorite = true,
+                        count = settings.counters[dua.id] ?: 0,
+                        onToggleFavorite = { onToggleFavorite(dua.id) },
+                        onCount = { onCount(dua) },
+                        onResetCount = { onResetCount(dua.id) },
+                        // Un-favouriting a card glides the rest up rather than
+                        // dropping them into place.
+                        modifier = Modifier.animateItem(),
+                    )
                 }
             }
         }

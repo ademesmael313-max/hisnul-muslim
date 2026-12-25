@@ -288,6 +288,9 @@ fun HomeScreen(
                             onCount = { onCount(dua) },
                             onResetCount = { onResetCount(dua.id) },
                             showChapter = true,
+                            // Matches glide to their new place as the query
+                            // narrows, instead of snapping between sets.
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }

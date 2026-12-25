@@ -48,6 +48,10 @@
     <string name="show_transliteration">የአነባበብ ጽሑፍ አሳይ</string>
     <string name="transliteration">አነባበብ</string>
     <string name="translation">ትርጉም</string>
+    <string name="search">ፍለጋ</string>
+    <string name="close">ዝጋ</string>
+    <string name="search_prompt">የሚፈልጉትን ዱዓ ይተይቡ</string>
+    <string name="search_scope_hint">በአማርኛ፣ በአነባበብ ወይም በዐረብኛ ጽሑፍ ይፈልጋል።</string>
     <string name="source">ምንጭ</string>
     <string name="size_preview">ናሙና፦ አላህ ሆይ፤ ማርልኝ።</string>
     <string name="settings_data">ውሂብ</string>

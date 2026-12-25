@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -14,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +43,9 @@ import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.ui.components.ChapterBadge
 import com.hisnulmuslim.amharic.ui.components.ChapterTransition
+import com.hisnulmuslim.amharic.ui.components.DuaSheet
+import com.hisnulmuslim.amharic.ui.components.HeaderIcon
+import com.hisnulmuslim.amharic.ui.components.LocalDuaSheetController
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.ReaderDisplayBar
 import com.hisnulmuslim.amharic.ui.components.ScreenHeader
@@ -69,6 +76,7 @@ fun ChapterScreen(
     val index = book.chapters.indexOfFirst { it.id == chapter.id }
     val previous = book.chapters.getOrNull(index - 1)
     val next = book.chapters.getOrNull(index + 1)
+    val sheets = LocalDuaSheetController.current
     val sidePadding = contentSidePadding()
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
@@ -138,6 +146,21 @@ fun ChapterScreen(
                             modifier = Modifier.chapterBadgeSharedElement(transition, chapter.id),
                         )
                     }
+                },
+                // Search and favourites come up as sheets over the page, so the
+                // reader keeps its place while you look something up.
+                actions = {
+                    HeaderIcon(
+                        icon = Icons.Filled.Search,
+                        label = stringResource(R.string.search),
+                        onClick = { sheets?.open(DuaSheet.SEARCH) },
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    HeaderIcon(
+                        icon = Icons.Filled.BookmarkBorder,
+                        label = stringResource(R.string.favorites),
+                        onClick = { sheets?.open(DuaSheet.FAVORITES) },
+                    )
                 },
             )
         },

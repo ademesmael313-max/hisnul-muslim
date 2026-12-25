@@ -3,11 +3,15 @@ package com.hisnulmuslim.amharic.ui.screens
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hisnulmuslim.amharic.data.AppSettings
@@ -15,7 +19,11 @@ import com.hisnulmuslim.amharic.data.Category
 import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
 import com.hisnulmuslim.amharic.data.DuaBook
+import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.ui.components.DuaCard
+import com.hisnulmuslim.amharic.ui.components.DuaSheetFrame
+import com.hisnulmuslim.amharic.ui.sheets.FavoritesSheetBody
+import com.hisnulmuslim.amharic.ui.sheets.SearchSheetBody
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
 
 // --- Sample data -------------------------------------------------------------
@@ -855,4 +863,93 @@ private fun FavoritesGlassScrolledLightPreview() {
 @Composable
 private fun FavoritesGlassScrolledDarkPreview() {
     GlassPreviewContent(dark = true) { FavoritesGlassBody(initialScrollIndex = 3) }
+}
+
+// --- Sheets ----------------------------------------------------------------
+// Rendered as they sit when fully open: the pane at 92% of the screen, its top
+// corners rounded, with the page it covers left out on purpose.
+
+@Composable
+internal fun SearchSheetGlassBody(query: String = "አላህ") {
+    Box(Modifier.fillMaxSize()) {
+        DuaSheetFrame(
+            title = stringResource(R.string.search),
+            onClose = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .align(Alignment.BottomCenter),
+        ) {
+            SearchSheetBody(
+                book = sampleBook,
+                settings = sampleFavorites,
+                onToggleFavorite = {},
+                onCount = {},
+                onResetCount = {},
+                initialQuery = query,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun FavoritesSheetGlassBody() {
+    Box(Modifier.fillMaxSize()) {
+        DuaSheetFrame(
+            title = stringResource(R.string.favorites),
+            onClose = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .align(Alignment.BottomCenter),
+        ) {
+            FavoritesSheetBody(
+                book = sampleBook,
+                settings = sampleFavorites,
+                onToggleFavorite = {},
+                onCount = {},
+                onResetCount = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Search sheet – light", group = "glass-sheets", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun SearchSheetGlassLightPreview() {
+    GlassPreviewContent(dark = false) { SearchSheetGlassBody() }
+}
+
+@Preview(
+    name = "Search sheet – dark",
+    group = "glass-sheets",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun SearchSheetGlassDarkPreview() {
+    GlassPreviewContent(dark = true) { SearchSheetGlassBody() }
+}
+
+@Preview(name = "Favourites sheet – light", group = "glass-sheets", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun FavoritesSheetGlassLightPreview() {
+    GlassPreviewContent(dark = false) { FavoritesSheetGlassBody() }
+}
+
+@Preview(
+    name = "Favourites sheet – dark",
+    group = "glass-sheets",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun FavoritesSheetGlassDarkPreview() {
+    GlassPreviewContent(dark = true) { FavoritesSheetGlassBody() }
 }

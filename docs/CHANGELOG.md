@@ -26,6 +26,12 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   shrink on the way out) while the card itself resizes on a damped spring, the chips cross-fade
   their colour and stand their icon up as they switch, and the reader re-pins the line you were
   reading so a toggle above the fold cannot throw you to another dua.
+* **The adhkar chapter as a session**: "የጠዋትና የማታ ዚክር" now has its own screen — the whole chapter
+  as one list you work through, one tap per repetition, capped at the count the book prints
+  (3×, 7×, 10×, 100×). A finished dua turns into a check and its bar fills; long-pressing a bar
+  clears that dua, and the header carries the session's progress with a way to start the day over.
+  Ticks are stamped with the day they were made, so the session opens clean each morning without a
+  background job, and the home screen shows a quiet row with the same progress.
 * **Search and favourites as sheets over the reader**: the reader header now carries search and
   favourites, and both come up as a modal sheet instead of a new screen, so the page you were
   reading stays composed behind them and keeps its place. The sheet is a custom host rather than

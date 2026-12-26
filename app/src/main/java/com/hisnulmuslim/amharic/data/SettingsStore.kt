@@ -14,6 +14,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -27,6 +30,8 @@ data class AppSettings(
     val favorites: Set<Int> = emptySet(),
     val counters: Map<Int, Int> = emptyMap(),
     val tasbihCount: Int = 0,
+    /** Today's azkar session: dua id -> how many times it has been said. */
+    val azkarCounts: Map<Int, Int> = emptyMap(),
 ) {
     companion object {
         const val THEME_SYSTEM = "system"
@@ -52,6 +57,13 @@ class SettingsStore(context: Context) {
                 favorites = prefs[Keys.FAVORITES]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
                 counters = decodeCounters(prefs[Keys.COUNTERS]),
                 tasbihCount = prefs[Keys.TASBIH] ?: 0,
+                // A session belongs to one day: yesterday's ticks are not shown
+                // today, and they are not carried over either.
+                azkarCounts = if (prefs[Keys.AZKAR_DAY] == todayKey()) {
+                    decodeCounters(prefs[Keys.AZKAR_COUNTS])
+                } else {
+                    emptyMap()
+                },
             )
         }
 
@@ -93,6 +105,39 @@ class SettingsStore(context: Context) {
 
     suspend fun setTasbihCount(value: Int) = store.edit { it[Keys.TASBIH] = value.coerceAtLeast(0) }
 
+    /**
+     * Increments one dua of today's azkar session, capped at [target]. Ticks are
+     * stamped with the day they belong to, so the session starts clean at midnight.
+     */
+    suspend fun incrementAzkar(duaId: Int, target: Int) = store.edit { prefs ->
+        val today = todayKey()
+        val counts = if (prefs[Keys.AZKAR_DAY] == today) {
+            decodeCounters(prefs[Keys.AZKAR_COUNTS]).toMutableMap()
+        } else {
+            mutableMapOf()
+        }
+        counts[duaId] = ((counts[duaId] ?: 0) + 1).coerceAtMost(target)
+        prefs[Keys.AZKAR_COUNTS] = encodeCounters(counts)
+        prefs[Keys.AZKAR_DAY] = today
+    }
+
+    /** Clears one dua of today's session, for a mistapped counter. */
+    suspend fun resetAzkar(duaId: Int) = store.edit { prefs ->
+        val counts = decodeCounters(prefs[Keys.AZKAR_COUNTS]).toMutableMap()
+        if (counts.remove(duaId) != null) {
+            prefs[Keys.AZKAR_COUNTS] = encodeCounters(counts)
+        }
+    }
+
+    suspend fun resetAzkar() = store.edit { prefs ->
+        prefs.remove(Keys.AZKAR_COUNTS)
+        prefs.remove(Keys.AZKAR_DAY)
+    }
+
+    /** Local day key, not `java.time`, so it works on API 24 without desugaring. */
+    private fun todayKey(): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
     private fun decodeCounters(raw: String?): Map<Int, Int> {
         if (raw.isNullOrBlank()) return emptyMap()
         val result = LinkedHashMap<Int, Int>()
@@ -120,5 +165,7 @@ class SettingsStore(context: Context) {
         val FAVORITES = stringSetPreferencesKey("favorites")
         val COUNTERS = stringPreferencesKey("counters")
         val TASBIH = intPreferencesKey("tasbih_count")
+        val AZKAR_COUNTS = stringPreferencesKey("azkar_counts")
+        val AZKAR_DAY = stringPreferencesKey("azkar_day")
     }
 }

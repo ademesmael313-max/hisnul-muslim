@@ -102,6 +102,9 @@ fun HomeScreen(
     onOpenFavorites: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenTasbih: () -> Unit,
+    /** The adhkar chapter, shown as a session row. Null hides the row. */
+    azkarChapter: Chapter? = null,
+    onOpenAzkar: () -> Unit = {},
     // Seeds for previews, which cannot scroll or type: they open the screen on a
     // search result set or part-way down the list so those states can be seen.
     initialQuery: String = "",
@@ -186,6 +189,19 @@ fun HomeScreen(
             }
 
             if (query.isBlank()) {
+                if (azkarChapter != null) {
+                    item(key = "azkar") {
+                        AzkarEntryCard(
+                            chapter = azkarChapter,
+                            done = azkarChapter.duas.count { dua ->
+                                (settings.azkarCounts[dua.id] ?: 0) >= azkarTarget(dua)
+                            },
+                            total = azkarChapter.duas.size,
+                            onClick = onOpenAzkar,
+                            entranceGate = entranceGate,
+                        )
+                    }
+                }
                 if (duaOfTheDay != null) {
                     item(key = "daily") {
                         DuaOfTheDayCard(

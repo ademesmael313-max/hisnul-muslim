@@ -86,5 +86,14 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
     fun resetAllCounters() = viewModelScope.launch { settingsStore.resetAllCounters() }
 
+    /** Today's azkar session: one tick, capped at the dua's repeat count. */
+    fun incrementAzkar(duaId: Int, target: Int) = viewModelScope.launch {
+        settingsStore.incrementAzkar(duaId, target)
+    }
+
+    fun resetAzkarDua(duaId: Int) = viewModelScope.launch { settingsStore.resetAzkar(duaId) }
+
+    fun resetAzkar() = viewModelScope.launch { settingsStore.resetAzkar() }
+
     fun setTasbihCount(value: Int) = viewModelScope.launch { settingsStore.setTasbihCount(value) }
 }

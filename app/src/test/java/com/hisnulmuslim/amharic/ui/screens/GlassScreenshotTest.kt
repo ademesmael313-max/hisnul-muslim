@@ -143,6 +143,14 @@ class GlassScreenshotTest {
         FavoritesEmptyGlassBody()
     }
 
+    // --- Azkar session ------------------------------------------------------
+
+    @Test
+    fun azkarLight() = capture("azkar", dark = false) { AzkarGlassBody() }
+
+    @Test
+    fun azkarDark() = capture("azkar", dark = true) { AzkarGlassBody() }
+
     // --- Sheets -------------------------------------------------------------
 
     @Test

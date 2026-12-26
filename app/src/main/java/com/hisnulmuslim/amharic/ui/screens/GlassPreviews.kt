@@ -121,6 +121,8 @@ internal val sampleSettings = AppSettings(
     amharicSize = 16f,
     favorites = setOf(1),
     counters = mapOf(1 to 2),
+    // A session part-way through: one dua finished, one started.
+    azkarCounts = mapOf(92 to 10, 76 to 1),
 )
 
 /** Three favourites across two chapters, so section headers and group spacing show. */
@@ -195,6 +197,9 @@ internal fun HomeGlassBody(
         onOpenFavorites = {},
         onOpenSettings = {},
         onOpenTasbih = {},
+        // The session row carries today's ticks, like the app.
+        azkarChapter = azkarPreviewChapter,
+        onOpenAzkar = {},
         initialQuery = initialQuery,
         initialScrollIndex = initialScrollIndex,
     )
@@ -952,4 +957,53 @@ private fun FavoritesSheetGlassLightPreview() {
 @Composable
 private fun FavoritesSheetGlassDarkPreview() {
     GlassPreviewContent(dark = true) { FavoritesSheetGlassBody() }
+}
+
+// --- Azkar session ---------------------------------------------------------
+// Four duas of one chapter with the repeats the book prints (100, 10, 1, 3),
+// and a session part-way through: one finished, one started, two untouched.
+
+private val azkarPreviewChapter = Chapter(
+    id = 27,
+    title = "የጠዋትና የማታ ዚክር",
+    categoryId = SAMPLE_DAILY,
+    order = 0,
+    duas = listOf(
+        sampleDua(91, 27, "የጠዋትና የማታ ዚክር", SAMPLE_DAILY, repeat = 100),
+        sampleDua(92, 27, "የጠዋትና የማታ ዚክር", SAMPLE_DAILY, repeat = 10),
+        sampleDua(75, 27, "የጠዋትና የማታ ዚክር", SAMPLE_DAILY),
+        sampleDua(76, 27, "የጠዋትና የማታ ዚክር", SAMPLE_DAILY, repeat = 3),
+    ),
+)
+
+@Composable
+internal fun AzkarGlassBody(counts: Map<Int, Int> = mapOf(92 to 10, 76 to 1)) {
+    AzkarScreen(
+        chapter = azkarPreviewChapter,
+        settings = sampleSettings.copy(azkarCounts = counts),
+        onIncrement = { _, _ -> },
+        onResetDua = {},
+        onResetSession = {},
+        onBack = {},
+    )
+}
+
+@Preview(name = "Azkar – light", group = "glass-azkar", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun AzkarGlassLightPreview() {
+    GlassPreviewContent(dark = false) { AzkarGlassBody() }
+}
+
+@Preview(
+    name = "Azkar – dark",
+    group = "glass-azkar",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun AzkarGlassDarkPreview() {
+    GlassPreviewContent(dark = true) { AzkarGlassBody() }
 }

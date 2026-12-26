@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,11 +53,19 @@ import com.hisnulmuslim.amharic.ui.screens.CategoryScreen
 import com.hisnulmuslim.amharic.ui.screens.ChapterScreen
 import com.hisnulmuslim.amharic.ui.screens.FavoritesScreen
 import com.hisnulmuslim.amharic.ui.screens.HomeScreen
+import com.hisnulmuslim.amharic.ui.screens.AzkarScreen
 import com.hisnulmuslim.amharic.ui.screens.SettingsScreen
 import com.hisnulmuslim.amharic.ui.screens.TasbihScreen
 import com.hisnulmuslim.amharic.ui.sheets.FavoritesSheetBody
 import com.hisnulmuslim.amharic.ui.sheets.SearchSheetBody
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
+
+/**
+ * The adhkar chapter the session screen walks through: "የጠዋትና የማታ ዚክር" (id 27) in the
+ * bundled asset. Kept here rather than in the data layer so a re-numbered asset
+ * fails loudly at the one place that chooses it.
+ */
+private const val AZKAR_CHAPTER_ID = 27
 
 private object Routes {
     const val HOME = "home"
@@ -66,6 +75,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val TASBIH = "tasbih"
+    const val AZKAR = "azkar"
 
     fun category(id: String) = "category/$id"
 
@@ -219,6 +229,8 @@ private fun AppNavigation(
                             onOpenFavorites = { navController.navigate(Routes.FAVORITES) },
                             onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                             onOpenTasbih = { navController.navigate(Routes.TASBIH) },
+                            azkarChapter = book.chapter(AZKAR_CHAPTER_ID),
+                            onOpenAzkar = { navController.navigate(Routes.AZKAR) },
                             // One instance per destination: a fresh object on every
                             // recomposition would churn every card's parameters.
                             transition = remember(shared) { ChapterTransition(shared, this) },
@@ -284,6 +296,24 @@ private fun AppNavigation(
                                 // One instance per destination: a fresh object on every
                             // recomposition would churn every card's parameters.
                             transition = remember(shared) { ChapterTransition(shared, this) },
+                            )
+                        }
+                    }
+
+                    composable(Routes.AZKAR) {
+                        val azkarChapter = book.chapter(AZKAR_CHAPTER_ID)
+                        if (azkarChapter == null) {
+                            // The asset no longer has the chapter: leave rather
+                            // than show an empty session.
+                            LaunchedEffect(Unit) { navController.popBackStack() }
+                        } else {
+                            AzkarScreen(
+                                chapter = azkarChapter,
+                                settings = settings,
+                                onIncrement = viewModel::incrementAzkar,
+                                onResetDua = viewModel::resetAzkarDua,
+                                onResetSession = viewModel::resetAzkar,
+                                onBack = { navController.popBackStack() },
                             )
                         }
                     }

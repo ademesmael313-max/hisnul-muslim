@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -312,6 +313,16 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Semantics handles for the instrumented smoke tests: the two home targets the
+ * tests cannot single out by text alone (the pill repeats its hint in the
+ * sheet, and the dua of the day shares its chapter title with the index rows).
+ */
+object HomeTestTags {
+    const val SEARCH = "home:search"
+    const val DAILY_DUA = "home:dua-of-day"
+}
+
 /** The one search affordance: a quiet pill that opens the search sheet. */
 @Composable
 private fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -319,6 +330,7 @@ private fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .testTag(HomeTestTags.SEARCH)
             .glass(RoundedCornerShape(14.dp))
             .pressable(interaction, scale = 0.99f)
             .clickable(
@@ -453,6 +465,7 @@ private fun DailyDuaRow(
         modifier = Modifier
             .fillMaxWidth()
             .entrance(gate = entranceGate, key = "daily", delayMillis = 100, distance = 20f)
+            .testTag(HomeTestTags.DAILY_DUA)
             .glass(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),

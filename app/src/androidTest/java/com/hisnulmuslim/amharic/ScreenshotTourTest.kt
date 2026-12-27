@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.hisnulmuslim.amharic.ui.screens.HomeTestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +98,10 @@ class ScreenshotTourTest {
     @Test
     fun captureSearchStates() {
         awaitBook()
+        rule.onNodeWithTag(HomeTestTags.SEARCH).performClick()
+        rule.waitUntil(timeoutMillis = 40_000) {
+            rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNode(hasSetTextAction()).performTextInput("አላህ")
         runCatching {
             rule.waitUntil(timeoutMillis = 40_000) {
@@ -121,8 +127,8 @@ class ScreenshotTourTest {
         awaitBook()
         runCatching {
             rule.onNode(hasScrollToNodeAction())
-                .performScrollToNode(hasText("ንጽሕናና ልብስ"))
-            rule.onAllNodesWithText("ንጽሕናና ልብስ")[0].performClick()
+                .performScrollToNode(hasText("8 ምዕራፍ"))
+            rule.onNode(hasText("ንጽሕናና ልብስ") and hasText("8 ምዕራፍ")).performClick()
             rule.waitUntil(timeoutMillis = 40_000) {
                 rule.onAllNodesWithContentDescription("ተመለስ").fetchSemanticsNodes().isNotEmpty()
             }
@@ -140,7 +146,7 @@ class ScreenshotTourTest {
     fun captureChapterAndFrozenHeader() {
         awaitBook()
         runCatching {
-            rule.onNodeWithText("የዕለቱ ዱዓ").performClick()
+            rule.onNodeWithTag(HomeTestTags.DAILY_DUA).performClick()
             rule.waitUntil(timeoutMillis = 40_000) {
                 rule.onAllNodesWithContentDescription("ተመለስ").fetchSemanticsNodes().isNotEmpty()
             }
@@ -168,7 +174,7 @@ class ScreenshotTourTest {
     fun captureFavouritesWithADua() {
         awaitBook()
         runCatching {
-            rule.onNodeWithText("የዕለቱ ዱዓ").performClick()
+            rule.onNodeWithTag(HomeTestTags.DAILY_DUA).performClick()
             rule.waitUntil(timeoutMillis = 40_000) {
                 rule.onAllNodesWithContentDescription("ወደ ተወዳጆች ጨምር").fetchSemanticsNodes().isNotEmpty()
             }

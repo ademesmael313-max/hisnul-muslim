@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.hisnulmuslim.amharic.ui.screens.HomeTestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,13 +41,19 @@ class AppSmokeTest {
     fun homeScreenRendersBook() {
         awaitBook()
         rule.onNodeWithText("ሂስኑል ሙስሊም").assertIsDisplayed()
-        rule.onNodeWithText("የዕለት ተዕለት ዱዓዎችና ዚክሮች").assertIsDisplayed()
+        // The subtitle recurs (header, azkar card, category card), so take the first.
+        rule.onAllNodesWithText("የዕለት ተዕለት ዱዓዎችና ዚክሮች")[0].assertIsDisplayed()
         rule.onNodeWithText("የዕለቱ ዱዓ").assertIsDisplayed()
     }
 
     @Test
     fun searchFindsDuas() {
         awaitBook()
+        // Home carries a search pill, not a field: the pill raises the search sheet.
+        rule.onNodeWithTag(HomeTestTags.SEARCH).performClick()
+        rule.waitUntil(timeoutMillis = 40_000) {
+            rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNode(hasSetTextAction()).performTextInput("አላህ")
         rule.waitUntil(timeoutMillis = 40_000) {
             rule.onAllNodesWithText("የፍለጋ ውጤቶች").fetchSemanticsNodes().isNotEmpty()
@@ -56,11 +64,12 @@ class AppSmokeTest {
     @Test
     fun openCategoryFromHomeGridShowsItsChapters() {
         awaitBook()
-        // The category grid sits below the dua of the day, so scroll the home
-        // list to the "ንጽሕናና ልብስ" card (8 chapters, 11 duas) and open it.
+        // The category grid sits below the dua of the day; its "ንጽሕናና ልብስ" card
+        // (8 chapters, 11 duas) is the one place that shows both texts, unlike
+        // the filter pill that repeats the title alone.
         rule.onNode(hasScrollToNodeAction())
-            .performScrollToNode(hasText("ንጽሕናና ልብስ"))
-        rule.onAllNodesWithText("ንጽሕናና ልብስ")[0].performClick()
+            .performScrollToNode(hasText("8 ምዕራፍ"))
+        rule.onNode(hasText("ንጽሕናና ልብስ") and hasText("8 ምዕራፍ")).performClick()
 
         rule.waitUntil(timeoutMillis = 40_000) {
             rule.onAllNodesWithContentDescription("ተመለስ").fetchSemanticsNodes().isNotEmpty()
@@ -74,7 +83,7 @@ class AppSmokeTest {
     @Test
     fun openChapterFromDuaOfTheDay() {
         awaitBook()
-        rule.onNodeWithText("የዕለቱ ዱዓ").performClick()
+        rule.onNodeWithTag(HomeTestTags.DAILY_DUA).performClick()
         // The chapter screen always shows a back arrow in its app bar.
         rule.waitUntil(timeoutMillis = 40_000) {
             rule.onAllNodesWithContentDescription("ተመለስ").fetchSemanticsNodes().isNotEmpty()
@@ -87,7 +96,7 @@ class AppSmokeTest {
     @Test
     fun bookmarkADua() {
         awaitBook()
-        rule.onNodeWithText("የዕለቱ ዱዓ").performClick()
+        rule.onNodeWithTag(HomeTestTags.DAILY_DUA).performClick()
         rule.waitUntil(timeoutMillis = 40_000) {
             rule.onAllNodesWithContentDescription("ወደ ተወዳጆች ጨምር").fetchSemanticsNodes().isNotEmpty()
         }

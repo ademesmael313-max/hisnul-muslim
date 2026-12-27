@@ -1,0 +1,46 @@
+# instrumented test digest
+
+result files: 1
+
+app/build/outputs/androidTest-results/connected/debug/TEST-emulator-5554 - 11-_app-.xml: tests=15 failures=1 errors=0
+
+### com.hisnulmuslim.amharic.AppSmokeTest.homeScreenRendersBook
+java.lang.AssertionError: Assert failed: The component is not displayed!
+at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+at com.hisnulmuslim.amharic.AppSmokeTest.homeScreenRendersBook(AppSmokeTest.kt:46)
+
+
+## instrument logs
+### instrument-tour.log
+
+com.hisnulmuslim.amharic.ScreenshotTourTest:........
+
+Time: 57.414
+
+OK (8 tests)
+
+
+
+com.hisnulmuslim.amharic.ScreenshotTourTest:........
+
+Time: 56.977
+
+OK (8 tests)
+
+
+
+com.hisnulmuslim.amharic.ScreenshotTourTest:........
+
+Time: 56.911
+
+OK (8 tests)
+
+
+
+com.hisnulmuslim.amharic.ScreenshotTourTest:........
+
+Time: 56.316
+
+OK (8 tests)
+
+

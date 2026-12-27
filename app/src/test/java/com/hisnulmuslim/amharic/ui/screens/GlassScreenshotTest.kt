@@ -69,25 +69,9 @@ class GlassScreenshotTest {
         HomeGlassBody(initialScrollIndex = 7)
     }
 
-    @Test
-    fun homeSearchResultsLight() = capture("home-search-results", dark = false) {
-        HomeGlassBody(initialQuery = "አላህ")
-    }
 
-    @Test
-    fun homeSearchResultsDark() = capture("home-search-results", dark = true) {
-        HomeGlassBody(initialQuery = "አላህ")
-    }
 
-    @Test
-    fun homeSearchEmptyLight() = capture("home-search-empty", dark = false) {
-        HomeGlassBody(initialQuery = "ቁርአን")
-    }
 
-    @Test
-    fun homeSearchEmptyDark() = capture("home-search-empty", dark = true) {
-        HomeGlassBody(initialQuery = "ቁርአን")
-    }
 
     // --- Category -----------------------------------------------------------
 
@@ -142,6 +126,23 @@ class GlassScreenshotTest {
     fun favouritesEmptyDark() = capture("favourites-empty", dark = true) {
         FavoritesEmptyGlassBody()
     }
+
+    @Test
+    fun displaySheetLight() = capture("sheet-display", dark = false) { DisplaySheetGlassBody() }
+
+    @Test
+    fun displaySheetDark() = capture("sheet-display", dark = true) { DisplaySheetGlassBody() }
+
+    // --- RTL ----------------------------------------------------------------
+
+    @Test
+    fun homeRtl() = capture("home-rtl", dark = false) { HomeGlassRtlBody() }
+
+    @Test
+    fun chapterRtl() = capture("chapter-rtl", dark = false) { ChapterGlassRtlBody() }
+
+    @Test
+    fun searchSheetRtl() = capture("sheet-search-rtl", dark = false) { SearchSheetGlassRtlBody() }
 
     // --- Azkar session ------------------------------------------------------
 

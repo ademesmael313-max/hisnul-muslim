@@ -32,6 +32,9 @@ data class AppSettings(
     val tasbihCount: Int = 0,
     /** Today's azkar session: dua id -> how many times it has been said. */
     val azkarCounts: Map<Int, Int> = emptyMap(),
+    /** Where reading stopped: chapter id and dua index, for the resume card. */
+    val lastChapterId: Int = 0,
+    val lastChapterIndex: Int = 0,
 ) {
     companion object {
         const val THEME_SYSTEM = "system"
@@ -59,6 +62,8 @@ class SettingsStore(context: Context) {
                 tasbihCount = prefs[Keys.TASBIH] ?: 0,
                 // A session belongs to one day: yesterday's ticks are not shown
                 // today, and they are not carried over either.
+                lastChapterId = prefs[Keys.LAST_CHAPTER] ?: 0,
+                lastChapterIndex = prefs[Keys.LAST_INDEX] ?: 0,
                 azkarCounts = if (prefs[Keys.AZKAR_DAY] == todayKey()) {
                     decodeCounters(prefs[Keys.AZKAR_COUNTS])
                 } else {
@@ -134,6 +139,15 @@ class SettingsStore(context: Context) {
         prefs.remove(Keys.AZKAR_DAY)
     }
 
+    /**
+     * Remembers where reading stopped so the home screen can offer to resume.
+     * Written on scroll, so it is the last dua actually on screen.
+     */
+    suspend fun recordReading(chapterId: Int, index: Int) = store.edit { prefs ->
+        prefs[Keys.LAST_CHAPTER] = chapterId
+        prefs[Keys.LAST_INDEX] = index.coerceAtLeast(0)
+    }
+
     /** Local day key, not `java.time`, so it works on API 24 without desugaring. */
     private fun todayKey(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -167,5 +181,7 @@ class SettingsStore(context: Context) {
         val TASBIH = intPreferencesKey("tasbih_count")
         val AZKAR_COUNTS = stringPreferencesKey("azkar_counts")
         val AZKAR_DAY = stringPreferencesKey("azkar_day")
+        val LAST_CHAPTER = intPreferencesKey("last_chapter_id")
+        val LAST_INDEX = intPreferencesKey("last_chapter_index")
     }
 }

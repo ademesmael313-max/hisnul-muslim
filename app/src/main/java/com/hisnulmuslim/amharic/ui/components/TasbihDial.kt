@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hisnulmuslim.amharic.ui.theme.GoldBright
 import com.hisnulmuslim.amharic.ui.theme.heroContent
-import com.hisnulmuslim.amharic.ui.theme.heroGradient
+import com.hisnulmuslim.amharic.ui.theme.heroPanel
 import kotlinx.coroutines.launch
 
 /** Diameter of the whole dial, ring included. */
@@ -181,7 +181,7 @@ fun TasbihDial(
                     scaleY = dip.value
                 }
                 .clip(CircleShape)
-                .background(Brush.linearGradient(heroGradient(light)))
+                .background(heroPanel(light))
                 .glassEdge(CircleShape)
                 .sheenSweep(
                     gate = entranceGate,

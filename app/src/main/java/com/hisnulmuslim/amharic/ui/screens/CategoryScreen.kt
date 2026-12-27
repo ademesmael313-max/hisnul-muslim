@@ -68,7 +68,8 @@ fun CategoryScreen(
     val duas = chapters.sumOf { it.duas.size }
     val light = isLightTheme()
     val accentIndex = book.categories.indexOfFirst { it.id == category.id }.coerceAtLeast(0)
-    val (accent, container) = categoryAccent(accentIndex, light)
+    val accent = categoryAccent(accentIndex, light)
+    val container = MaterialTheme.colorScheme.surfaceContainerLow
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialScrollIndex)
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 6 } }
 
@@ -140,7 +141,7 @@ fun CategoryScreen(
                                 if (index != chapters.lastIndex) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(start = 70.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                        color = MaterialTheme.colorScheme.outlineVariant,
                                     )
                                 }
                             }
@@ -172,9 +173,8 @@ private fun CategoryHero(
                 delayMillis = 40,
                 distance = 26f,
             )
-            .background(Brush.linearGradient(listOf(container, container.copy(alpha = 0.55f))))
-            .glassEdge(shape)
-            .sheenSweep(gate = entranceGate, key = "hero-sheen", delayMillis = 460),
+            .background(container)
+            .glassEdge(shape),
     ) {
         Box(
             Modifier
@@ -186,20 +186,16 @@ private fun CategoryHero(
         Column(Modifier.padding(22.dp)) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(accent, accent.copy(alpha = 0.72f)),
-                        ),
-                        RoundedCornerShape(18.dp),
-                    ),
+                    .size(52.dp)
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = categoryIcon(category.icon),
                     contentDescription = null,
-                    tint = if (light) Color.White else Color(0xFF08150F),
-                    modifier = Modifier.size(27.dp),
+                    tint = accent,
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Spacer(Modifier.height(16.dp))

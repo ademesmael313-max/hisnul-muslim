@@ -105,18 +105,18 @@ private fun DisplayToggle(
     val shape = RoundedCornerShape(12.dp)
     val container by animateColorAsState(
         targetValue = if (active) {
-            MaterialTheme.colorScheme.primaryContainer
+            MaterialTheme.colorScheme.surfaceContainerLow
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
+            MaterialTheme.colorScheme.surface
         },
         animationSpec = tween(TOGGLE_MILLIS, easing = FastOutSlowInEasing),
         label = "toggle-container",
     )
     val rim by animateColorAsState(
         targetValue = if (active) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+            MaterialTheme.colorScheme.secondary
         } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            MaterialTheme.colorScheme.outlineVariant
         },
         animationSpec = tween(TOGGLE_MILLIS, easing = FastOutSlowInEasing),
         label = "toggle-rim",

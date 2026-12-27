@@ -50,6 +50,10 @@
     <string name="translation">ትርጉም</string>
     <string name="search">ፍለጋ</string>
     <string name="close">ዝጋ</string>
+    <string name="display_settings">ማሳያ</string>
+    <string name="continue_reading">ንባብን ቀጥል</string>
+    <string name="resume">ቀጥል</string>
+    <string name="filter_all">ሁሉም</string>
     <string name="azkar_progress">%1$d / %2$d ተጠናቅቋል</string>
     <string name="azkar_today">የዛሬ</string>
     <string name="azkar_reset">ዳግም ጀምር</string>

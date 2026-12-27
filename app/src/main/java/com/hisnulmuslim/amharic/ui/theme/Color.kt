@@ -1,75 +1,58 @@
 package com.hisnulmuslim.amharic.ui.theme
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-val Emerald = Color(0xFF0C5A43)
-val EmeraldDeep = Color(0xFF063C2D)
-val EmeraldGlow = Color(0xFF16A277)
-val EmeraldSoft = Color(0xFFDDEFE6)
-val Gold = Color(0xFFC9A24A)
-val GoldBright = Color(0xFFE7C878)
-val GoldSoft = Color(0xFFF8ECCB)
-val Sand = Color(0xFFF8F4EC)
-val SandSurface = Color(0xFFFFFCF6)
-val Ink = Color(0xFF14201B)
-val InkSoft = Color(0xFF56635C)
+/**
+ * The app's palette. Two neutrals (a warm paper and a deep charcoal), one
+ * restrained emerald accent, one warm brass marker. Everything else is derived
+ * from these by alpha, so there is a single place to tune the app.
+ */
 
-val NightBackground = Color(0xFF0B1310)
-val NightSurface = Color(0xFF14201B)
-val NightSurfaceHigh = Color(0xFF1D2C25)
-val Mint = Color(0xFF8FD9BC)
-val MintDeep = Color(0xFF00382A)
-val Cream = Color(0xFFEAF1EB)
-val CreamSoft = Color(0xFFA9B8AF)
+// --- Light: warm paper ------------------------------------------------------
+val PaperBackground = Color(0xFFFAF8F5)
+val PaperSurface = Color(0xFFFFFFFF)
+val PaperRecessed = Color(0xFFF4F1EB)
+val PaperInk = Color(0xFF141413)
+val PaperInkSoft = Color(0xFF5C5A55)
+val PaperEmerald = Color(0xFF1B5E4A)
+val PaperBrass = Color(0xFFA87F32)
 
-/** The deep gradient behind the dua of the day and other accent panels. */
-fun heroGradient(light: Boolean): List<Color> = if (light) {
-    listOf(Color(0xFF0A4A38), Color(0xFF0F6B4F), Color(0xFF0A3B2C))
-} else {
-    listOf(Color(0xFF0D3B2D), Color(0xFF14533F), Color(0xFF0A2A21))
-}
+// --- Dark: deep charcoal ----------------------------------------------------
+val CharcoalBackground = Color(0xFF0E0F0E)
+val CharcoalSurface = Color(0xFF161817)
+val CharcoalRecessed = Color(0xFF1E211F)
+val CharcoalInk = Color(0xFFF3F1EC)
+val CharcoalInkSoft = Color(0xFFA8A59E)
+val CharcoalEmerald = Color(0xFF4EC49B)
+val CharcoalBrass = Color(0xFFD6B26B)
 
-/** Text drawn on top of [heroGradient]. */
-fun heroContent(light: Boolean): Color =
-    if (light) Color(0xFFF4FBF6) else Color(0xFFE9F4ED)
-
-/** A soft gold wash used for hairlines and highlights on dark green. */
-val GoldHairline = Color(0x59E7C878)
+/** Hairlines: ink at a tenth, which is structure without a shadow. */
+val HairlineLight = Color(0x1A141413)
+val HairlineDark = Color(0x1FF3F1EC)
 
 /**
- * Soft two-colour accents (icon tint, card container) used to tell the
- * categories apart. Cycled by index so adding a category needs no new code.
+ * The accent a category is allowed to use. One colour, applied to its icon and
+ * its number only — no tinted card, no two-tone clipart.
  */
-private val AccentsLight = listOf(
-    Color(0xFF0C5A43) to Color(0xFFDFF1E8),
-    Color(0xFF8A5A00) to Color(0xFFFCEDC9),
-    Color(0xFF1F5B8F) to Color(0xFFDFEDF9),
-    Color(0xFF7A3E8F) to Color(0xFFF2E4F7),
-    Color(0xFFA63B2E) to Color(0xFFFBE4DF),
-    Color(0xFF3C6E47) to Color(0xFFE5F2E6),
-    Color(0xFF6B5B00) to Color(0xFFF5F1D4),
-)
-
-private val AccentsDark = listOf(
-    Color(0xFF9FE3C6) to Color(0xFF11362A),
-    Color(0xFFF1CE86) to Color(0xFF352B12),
-    Color(0xFFA9CDF0) to Color(0xFF152A3E),
-    Color(0xFFDDB6EC) to Color(0xFF2E2136),
-    Color(0xFFF3B5AA) to Color(0xFF3F231E),
-    Color(0xFFB2DCBA) to Color(0xFF1B3220),
-    Color(0xFFE3D68F) to Color(0xFF322D13),
-)
-
-fun categoryAccent(index: Int, light: Boolean): Pair<Color, Color> {
-    val palette = if (light) AccentsLight else AccentsDark
-    return palette[index.mod(palette.size)]
+fun categoryAccent(index: Int, light: Boolean): Color = when (index.mod(4)) {
+    0 -> if (light) PaperEmerald else CharcoalEmerald
+    1 -> if (light) PaperBrass else CharcoalBrass
+    2 -> if (light) Color(0xFF3E5C6B) else Color(0xFF9FBECD)
+    else -> if (light) Color(0xFF6B5350) else Color(0xFFD3B3AC)
 }
 
-/** A gentle vertical wash for the category hero card. */
-fun cardWash(container: Color, light: Boolean): Brush = Brush.verticalGradient(
-    listOf(
-        container,
-        if (light) container.copy(alpha = 0.72f) else container.copy(alpha = 0.85f),
-    ),
-)
+/**
+ * The one tonal panel the app allows itself: the resume card and the tasbih
+ * disc. A solid ink-or-emerald field, not a gradient.
+ */
+fun heroPanel(light: Boolean): Color = if (light) Color(0xFF15352B) else Color(0xFF1B2B25)
+
+/** Text drawn on [heroPanel]. */
+fun heroContent(light: Boolean): Color = if (light) Color(0xFFF6F4EE) else Color(0xFFE8E5DC)
+
+/** Muted variant of [heroContent], for the second line of the panel. */
+fun heroContentMuted(light: Boolean): Color =
+    if (light) Color(0xFFB9C6BE) else Color(0xFFA9B5AC)
+
+/** Historical name, kept for the tasbih dial's brass ring. */
+val GoldBright = CharcoalBrass

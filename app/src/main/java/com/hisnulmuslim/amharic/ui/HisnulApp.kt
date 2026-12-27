@@ -56,6 +56,7 @@ import com.hisnulmuslim.amharic.ui.screens.HomeScreen
 import com.hisnulmuslim.amharic.ui.screens.AzkarScreen
 import com.hisnulmuslim.amharic.ui.screens.SettingsScreen
 import com.hisnulmuslim.amharic.ui.screens.TasbihScreen
+import com.hisnulmuslim.amharic.ui.sheets.DisplaySheetBody
 import com.hisnulmuslim.amharic.ui.sheets.FavoritesSheetBody
 import com.hisnulmuslim.amharic.ui.sheets.SearchSheetBody
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
@@ -182,6 +183,15 @@ private fun AppNavigation(
                         onResetCount = viewModel::resetCounter,
                     )
 
+                    DuaSheet.DISPLAY -> DisplaySheetBody(
+                        settings = settings,
+                        sample = book.allDuas.firstOrNull(),
+                        onArabicSize = viewModel::setArabicSize,
+                        onAmharicSize = viewModel::setAmharicSize,
+                        onToggleTransliteration = viewModel::setShowTransliteration,
+                        onToggleTranslation = viewModel::setShowTranslation,
+                    )
+
                     DuaSheet.FAVORITES -> FavoritesSheetBody(
                         book = book,
                         settings = settings,
@@ -231,6 +241,9 @@ private fun AppNavigation(
                             onOpenTasbih = { navController.navigate(Routes.TASBIH) },
                             azkarChapter = book.chapter(AZKAR_CHAPTER_ID),
                             onOpenAzkar = { navController.navigate(Routes.AZKAR) },
+                            // Search lives in the sheet, so the home screen only
+                            // needs a pill that raises it.
+                            onOpenSearch = { sheetController.open(DuaSheet.SEARCH) },
                             // One instance per destination: a fresh object on every
                             // recomposition would churn every card's parameters.
                             transition = remember(shared) { ChapterTransition(shared, this) },
@@ -289,6 +302,7 @@ private fun AppNavigation(
                                 chapter = chapter,
                                 settings = settings,
                                 onBack = { navController.popBackStack() },
+                            onReadingProgress = viewModel::recordReading,
                                 onOpenChapter = { navController.navigate(Routes.chapter(it)) },
                                 onToggleFavorite = viewModel::toggleFavorite,
                                 onCount = { viewModel.incrementCounter(it.id, it.repeat) },

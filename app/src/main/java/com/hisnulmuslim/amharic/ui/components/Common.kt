@@ -19,6 +19,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,30 +43,31 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Flight
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MedicalServices
-import androidx.compose.material.icons.filled.Opacity
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.WbCloudy
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MedicalServices
+import androidx.compose.material.icons.outlined.Opacity
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.WbCloudy
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -109,26 +111,30 @@ import com.hisnulmuslim.amharic.data.AppSettings
 import com.hisnulmuslim.amharic.data.Category
 import com.hisnulmuslim.amharic.data.Chapter
 import com.hisnulmuslim.amharic.data.Dua
+import com.hisnulmuslim.amharic.ui.theme.TabularNumberStyle
 import com.hisnulmuslim.amharic.ui.theme.arabicTextStyle
 import com.hisnulmuslim.amharic.ui.theme.categoryAccent
 
-/** Maps the icon names stored in the JSON asset to Material icons. */
+/**
+ * Maps the icon names stored in the JSON asset to Material icons. The outlined
+ * set is used on purpose: one uniform stroke, no filled blobs, no second colour.
+ */
 fun categoryIcon(name: String): ImageVector = when (name) {
-    "WbSunny" -> Icons.Filled.WbSunny
-    "Opacity" -> Icons.Filled.Opacity
-    "Home" -> Icons.Filled.Home
-    "AccessTime" -> Icons.Filled.AccessTime
-    "Favorite" -> Icons.Filled.Favorite
-    "Person" -> Icons.Filled.Person
-    "MedicalServices" -> Icons.Filled.MedicalServices
-    "WbCloudy" -> Icons.Filled.WbCloudy
-    "Restaurant" -> Icons.Filled.Restaurant
-    "People" -> Icons.Filled.People
-    "Flight" -> Icons.Filled.Flight
-    "Shield" -> Icons.Filled.Shield
-    "AutoAwesome" -> Icons.Filled.AutoAwesome
-    "Place" -> Icons.Filled.Place
-    else -> Icons.Filled.Bookmark
+    "WbSunny" -> Icons.Outlined.WbSunny
+    "Opacity" -> Icons.Outlined.Opacity
+    "Home" -> Icons.Outlined.Home
+    "AccessTime" -> Icons.Outlined.AccessTime
+    "Favorite" -> Icons.Outlined.Favorite
+    "Person" -> Icons.Outlined.Person
+    "MedicalServices" -> Icons.Outlined.MedicalServices
+    "WbCloudy" -> Icons.Outlined.WbCloudy
+    "Restaurant" -> Icons.Outlined.Restaurant
+    "People" -> Icons.Outlined.People
+    "Flight" -> Icons.Outlined.Flight
+    "Shield" -> Icons.Outlined.Shield
+    "AutoAwesome" -> Icons.Outlined.AutoAwesome
+    "Place" -> Icons.Outlined.Place
+    else -> Icons.Outlined.BookmarkBorder
 }
 
 fun shareText(context: Context, text: String) {
@@ -154,96 +160,94 @@ fun ScreenHeader(
     kicker: String? = null,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** Frosts the bar once the content underneath starts to scroll. */
+    /** Tints the bar and draws its hairline once content scrolls beneath it. */
     frosted: Boolean = false,
     /** Extra modifiers for the title itself (the shared-element key, in the reader). */
     titleModifier: Modifier = Modifier,
     /**
      * Optional leading medallion, shown before the title block. The dua reader
-     * passes its chapter number here so the number can travel from the card.
+     * passes its chapter number here so the number can travel from the row.
      */
     badge: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    // Fade the glass in with the scroll so the bar is invisible at the top.
+    // Transparent at rest; once content moves under it the bar takes the page
+    // colour and a hairline instead of a blur or a shadow.
     val frost by animateFloatAsState(
         targetValue = if (frosted) 1f else 0f,
-        animationSpec = tween(240),
+        animationSpec = tween(200, easing = FastOutSlowInEasing),
         label = "header-frost",
     )
-    val light = isLightTheme()
-    val spec = remember(light) { glassSpec(light) }
-    Row(
+    val background = MaterialTheme.colorScheme.background
+    val hairline = MaterialTheme.colorScheme.outlineVariant
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .drawBehind {
                 if (frost > 0.01f) {
-                    drawRect(spec.fill, alpha = frost)
+                    drawRect(background.copy(alpha = frost * 0.96f))
                     drawRect(
-                        brush = spec.edge,
+                        color = hairline,
                         topLeft = Offset(0f, size.height - 1f),
                         size = Size(size.width, 1f),
-                        alpha = frost * 0.9f,
+                        alpha = frost,
                     )
                 }
             }
-            .statusBarsPadding()
-            .padding(start = if (onBack == null) 20.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .statusBarsPadding(),
     ) {
-        if (onBack != null) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(42.dp)
-                    .glass(CircleShape),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-        }
-        if (badge != null) {
-            badge()
-            Spacer(Modifier.width(12.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            if (kicker != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(5.dp)
-                            .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = if (onBack == null) 20.dp else 6.dp,
+                    end = 12.dp,
+                    top = 8.dp,
+                    bottom = 10.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp),
                     )
-                    Spacer(Modifier.width(6.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            if (badge != null) {
+                badge()
+                Spacer(Modifier.width(12.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                if (kicker != null) {
                     Text(
                         text = kicker,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.height(2.dp))
                 }
-                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = title,
+                    modifier = titleModifier,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Text(
-                text = title,
-                modifier = titleModifier,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            actions()
         }
-        actions()
     }
 }
 
-/** A soft circular icon button used in headers. */
 @Composable
 fun HeaderIcon(
     icon: ImageVector,
@@ -254,9 +258,9 @@ fun HeaderIcon(
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .size(42.dp)
+            .size(40.dp)
             .glass(CircleShape)
-            .pressable(interaction)
+            .pressable(interaction, scale = 0.96f)
             .clickable(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
@@ -268,7 +272,7 @@ fun HeaderIcon(
             imageVector = icon,
             contentDescription = label,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
 }
@@ -281,39 +285,28 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
             .semantics { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // A brass tick, the same width as a hairline stroke, marks the section.
         Box(
             Modifier
-                .size(width = 4.dp, height = 20.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.tertiary,
-                            MaterialTheme.colorScheme.primary,
-                        ),
-                    ),
-                ),
+                .size(width = 2.dp, height = 14.dp)
+                .background(MaterialTheme.colorScheme.secondary, CircleShape),
         )
         Spacer(Modifier.width(10.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         if (trailing != null) {
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .glass(CircleShape)
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            ) {
-                Text(
-                    text = trailing,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = trailing,
+                style = TabularNumberStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -327,80 +320,55 @@ fun CategoryCard(
     modifier: Modifier = Modifier,
 ) {
     val light = isLightTheme()
-    val (accent, container) = categoryAccent(accentIndex, light)
+    val accent = categoryAccent(accentIndex, light)
     val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(18.dp)
 
-    Box(
+    Column(
         modifier = modifier
-            .glass(shape, glow = accent)
-            .pressable(interaction)
+            .glass(shape)
+            .pressable(interaction, scale = 0.985f)
             .clickable(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
                 onClick = onClick,
-            ),
-    ) {
-        // A soft accent glow in the corner keeps the flat card from feeling dead.
-        Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 26.dp, y = (-26).dp)
-                .size(78.dp)
-                .background(accent.copy(alpha = 0.10f), CircleShape),
-        )
-        Column(Modifier.padding(16.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.65f)),
-                        ),
-                        CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = categoryIcon(category.icon),
-                    contentDescription = null,
-                    tint = if (light) Color.White else Color(0xFF08150F),
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = category.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.category_chapters_count, chapterCount),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.weight(1f))
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .background(accent.copy(alpha = 0.14f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(13.dp),
-                    )
-                }
-            }
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Monoline icon in the category's single accent; no filled disc.
+            Icon(
+                imageVector = categoryIcon(category.icon),
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = categoricalNumber(accentIndex),
+                style = TabularNumberStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            )
         }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            text = category.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.category_chapters_count, chapterCount),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
+
+/** 00, 01, 02 … the printed index a chapter list would carry. */
+private fun categoricalNumber(index: Int): String = "%02d".format(index + 1)
 
 @Composable
 fun ChapterRow(
@@ -476,13 +444,12 @@ fun ChapterBadge(
 ) {
     Box(
         modifier = modifier
-            .size(42.dp)
+            .size(38.dp)
             .background(
-                Brush.linearGradient(
-                    listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.08f)),
-                ),
-                RoundedCornerShape(14.dp),
-            ),
+                MaterialTheme.colorScheme.surfaceContainerLow,
+                RoundedCornerShape(12.dp),
+            )
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -496,14 +463,15 @@ fun ChapterBadge(
 @Composable
 fun RepeatBadge(repeat: Int) {
     Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Text(
             text = "$repeat ×",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            style = TabularNumberStyle,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
 }
@@ -547,7 +515,7 @@ fun BookmarkButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (isFavorite) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                imageVector = if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
                 contentDescription = stringResource(
                     if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
                 ),
@@ -575,60 +543,62 @@ fun CounterChip(
     onReset: () -> Unit,
 ) {
     val done = count >= target
-    val container by animateColorAsState(
+    // A pill, not a filled button: brass while counting, emerald when done.
+    val border by animateColorAsState(
         targetValue = if (done) {
             MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.secondaryContainer
+            MaterialTheme.colorScheme.outlineVariant
         },
-        animationSpec = tween(280),
-        label = "counter-container",
+        animationSpec = tween(200, easing = FastOutSlowInEasing),
+        label = "counter-border",
     )
     val content = if (done) {
-        MaterialTheme.colorScheme.onPrimary
+        MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     val progress = (count.toFloat() / target.coerceAtLeast(1)).coerceIn(0f, 1f)
 
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(container)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, border, CircleShape)
             .clickable(onClick = onCount)
             .padding(start = 10.dp, end = if (done) 4.dp else 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (done) {
             Icon(
-                imageVector = Icons.Filled.Check,
+                imageVector = Icons.Outlined.Check,
                 contentDescription = null,
                 tint = content,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(15.dp),
             )
             Spacer(Modifier.width(6.dp))
         } else {
             CircularProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.size(16.dp),
-                color = content,
-                trackColor = content.copy(alpha = 0.25f),
-                strokeWidth = 2.dp,
+                modifier = Modifier.size(14.dp),
+                color = MaterialTheme.colorScheme.secondary,
+                trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f),
+                strokeWidth = 1.5.dp,
             )
             Spacer(Modifier.width(7.dp))
         }
         Text(
             text = if (done) stringResource(R.string.counter_done) else "$count / $target",
-            style = MaterialTheme.typography.labelMedium,
+            style = TabularNumberStyle,
             color = content,
         )
         if (done) {
-            IconButton(onClick = onReset, modifier = Modifier.size(28.dp)) {
+            IconButton(onClick = onReset, modifier = Modifier.size(26.dp)) {
                 Icon(
-                    imageVector = Icons.Filled.Refresh,
+                    imageVector = Icons.Outlined.Refresh,
                     contentDescription = stringResource(R.string.reset_counter),
                     tint = content,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(14.dp),
                 )
             }
         }
@@ -644,10 +614,9 @@ private fun ActionIcon(
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
-            .pressable(interaction)
+            .size(38.dp)
+            .glass(CircleShape)
+            .pressable(interaction, scale = 0.94f)
             .clickable(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
@@ -706,7 +675,7 @@ fun DuaCard(
                     stiffness = Spring.StiffnessMediumLow,
                 ),
             )
-            .glass(RoundedCornerShape(26.dp)),
+            .glass(RoundedCornerShape(20.dp)),
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -738,20 +707,7 @@ fun DuaCard(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f),
-                                    ),
-                                ),
-                            )
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f),
-                                RoundedCornerShape(20.dp),
-                            ),
+                            .recessed(RoundedCornerShape(14.dp)),
                     ) {
                         Text(
                             text = dua.arabic,
@@ -820,7 +776,7 @@ fun DuaCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.MenuBook,
+                        imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f),
                         modifier = Modifier.size(12.dp),
@@ -840,15 +796,7 @@ fun DuaCard(
                 Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color.Transparent,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f),
-                                Color.Transparent,
-                            ),
-                        ),
-                    ),
+                    .background(MaterialTheme.colorScheme.outlineVariant),
             )
             Spacer(Modifier.height(8.dp))
 
@@ -866,7 +814,7 @@ fun DuaCard(
                 }
                 Spacer(Modifier.weight(1f))
                 ActionIcon(
-                    icon = Icons.Filled.ContentCopy,
+                    icon = Icons.Outlined.ContentCopy,
                     label = stringResource(R.string.copy),
                     onClick = {
                         clipboard.setText(AnnotatedString(dua.shareText()))
@@ -874,7 +822,7 @@ fun DuaCard(
                     },
                 )
                 ActionIcon(
-                    icon = Icons.Filled.Share,
+                    icon = Icons.Outlined.Share,
                     label = stringResource(R.string.share),
                     onClick = { shareText(context, dua.shareText()) },
                 )
@@ -888,7 +836,7 @@ fun EmptyState(
     title: String,
     hint: String,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Filled.BookmarkBorder,
+    icon: ImageVector = Icons.Outlined.BookmarkBorder,
 ) {
     Column(
         modifier = modifier
@@ -990,7 +938,7 @@ fun MessageScreen(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    icon: ImageVector = Icons.Filled.ErrorOutline,
+    icon: ImageVector = Icons.Outlined.ErrorOutline,
 ) {
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -1042,7 +990,7 @@ fun MessageScreen(
                 Spacer(Modifier.height(26.dp))
                 Button(onClick = onAction) {
                     Icon(
-                        imageVector = Icons.Filled.Refresh,
+                        imageVector = Icons.Outlined.Refresh,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )

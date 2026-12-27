@@ -26,6 +26,24 @@ All notable changes to **ሂስኑል ሙስሊም / Hisnul Muslim (Amharic)**.
   shrink on the way out) while the card itself resizes on a damped spring, the chips cross-fade
   their colour and stand their icon up as they switch, and the reader re-pins the line you were
   reading so a toggle above the fold cannot throw you to another dua.
+* **Editorial redesign**: the app now reads like a printed book rather than a stack of glass cards.
+  New semantic theme: warm paper `#FAF8F5` with white cards and `#141413` ink in light, deep
+  charcoal `#0E0F0E` in dark, one emerald accent and one brass marker, and structure from **1 dp
+  hairlines at 10–12% ink** and tonal fills instead of gradients, blurs and drop shadows. Type is a
+  single editorial scale — Noto Serif Ethiopic for titles and numbers, Noto Sans Ethiopic for the
+  interface, Noto Naskh Arabic for the text with a 1.95× line height and line boxes trimmed on
+  neither side, so harakat never collide or clip.
+* **Home is an index**: a compact search pill that raises the search sheet, a "Continue Reading"
+  panel with the chapter number, its title, a two-stop progress hairline and a resume affordance,
+  a row of category filter pills, categories as monoline icons with tabular numbers, and the dua of
+  the day reduced to a single line instead of a second hero.
+* **Reader**: a brass reading-progress hairline under the header, 22 dp margins, a docked action
+  strip (chapter navigation, display settings, share) as one floating hairline pane, and the
+  display settings now live in their own sheet with live font-size sliders and a live preview.
+* **Motion**: entrance animations, the sheen sweep and the coloured backdrop orbs are gone; what
+  remains is damped springs and 140–240 ms `FastOutSlowIn` fades, and `LocalReducedMotion`
+  (animator duration scale 0, or a preview) turns the entrance animation off entirely.
+
 * **The adhkar chapter as a session**: "የጠዋትና የማታ ዚክር" now has its own screen — the whole chapter
   as one list you work through, one tap per repetition, capped at the count the book prints
   (3×, 7×, 10×, 100×). A finished dua turns into a check and its bar fills; long-pressing a bar

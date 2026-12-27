@@ -59,6 +59,7 @@ import kotlin.math.roundToInt
 enum class DuaSheet(@StringRes val title: Int) {
     SEARCH(R.string.search),
     FAVORITES(R.string.favorites),
+    DISPLAY(R.string.display_settings),
 }
 
 /**

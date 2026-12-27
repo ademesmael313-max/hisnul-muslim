@@ -9,19 +9,14 @@ import kotlin.math.pow
 /**
  * WCAG 2.x contrast checks for the frosted-glass card.
  *
- * The glass is translucent, so each check composites the glass film over the
- * theme background first, then measures the text or the hairline rim against
- * that pane. The backdrop orbs are not modelled: they only tint the page, and
- * the most transparent fill stop already exposes the plain background, which
- * is the harder case for both light and dark.
+ * Surfaces are flat now — a tonal fill and a hairline — so each check composites
+ * the fill over the theme background first (an opaque fill is its own worst
+ * case), then measures text against the pane and the hairline against itself.
  */
 class GlassContrastTest {
 
     /** WCAG AA for normal-size text. */
     private val textThreshold = 4.5
-
-    /** WCAG AA for non-text UI boundaries (the card's rim). */
-    private val boundaryThreshold = 3.0
 
     private enum class Theme(val light: Boolean) {
         LIGHT(true),
@@ -49,17 +44,31 @@ class GlassContrastTest {
         }
     }
 
+    /**
+     * The hairline is deliberately quiet: the redesign separates surfaces with
+     * tone (a white card on a paper page) and this 1 dp ink-at-a-tenth stroke,
+     * not with a high-contrast border or a drop shadow. What matters is that it
+     * is *visible* and still *quiet*, so this guard checks both ends instead of
+     * the old 3:1 boundary ratio, which a 10–12% hairline can never reach by design.
+     * The ceiling is 1.5:1: cream at 12% over the charcoal sits near 1.38:1, which is
+     * quiet on screen but would fail a tighter bound.
+     */
     @Test
-    fun `glass card hairline meets WCAG AA non-text contrast in both themes`() {
+    fun `card hairline is visible but stays quiet in both themes`() {
         for (theme in Theme.values()) {
             val panes = glassPanes(theme)
             for (rimStop in glassEdgeColors(theme.light)) {
                 for (pane in panes) {
                     val ratio = contrast(composite(rimStop, pane), pane)
                     assertTrue(
-                        "${theme.name.lowercase()} hairline is ${"%.2f".format(ratio)}:1 against " +
-                            "the pane, below $boundaryThreshold:1",
-                        ratio >= boundaryThreshold,
+                        "${theme.name.lowercase()} hairline is ${"%.2f".format(ratio)}:1 " +
+                            "against the pane, below the 1.02:1 needed to be visible",
+                        ratio >= 1.02,
+                    )
+                    assertTrue(
+                        "${theme.name.lowercase()} hairline is ${"%.2f".format(ratio)}:1 " +
+                            "against the pane, above 1.5:1 — that is a border, not a hairline",
+                        ratio <= 1.5,
                     )
                 }
             }

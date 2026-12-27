@@ -95,5 +95,10 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
     fun resetAzkar() = viewModelScope.launch { settingsStore.resetAzkar() }
 
+    /** Where the reader is, so home can offer to pick up from there. */
+    fun recordReading(chapterId: Int, index: Int) = viewModelScope.launch {
+        settingsStore.recordReading(chapterId, index)
+    }
+
     fun setTasbihCount(value: Int) = viewModelScope.launch { settingsStore.setTasbihCount(value) }
 }

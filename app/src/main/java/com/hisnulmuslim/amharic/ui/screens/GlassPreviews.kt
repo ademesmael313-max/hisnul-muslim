@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hisnulmuslim.amharic.data.AppSettings
@@ -22,6 +25,7 @@ import com.hisnulmuslim.amharic.data.DuaBook
 import com.hisnulmuslim.amharic.R
 import com.hisnulmuslim.amharic.ui.components.DuaCard
 import com.hisnulmuslim.amharic.ui.components.DuaSheetFrame
+import com.hisnulmuslim.amharic.ui.sheets.DisplaySheetBody
 import com.hisnulmuslim.amharic.ui.sheets.FavoritesSheetBody
 import com.hisnulmuslim.amharic.ui.sheets.SearchSheetBody
 import com.hisnulmuslim.amharic.ui.theme.HisnulMuslimTheme
@@ -123,6 +127,9 @@ internal val sampleSettings = AppSettings(
     counters = mapOf(1 to 2),
     // A session part-way through: one dua finished, one started.
     azkarCounts = mapOf(92 to 10, 76 to 1),
+    // Reading stopped one dua into the first chapter: the resume panel.
+    lastChapterId = sampleBook.chapters.first().id,
+    lastChapterIndex = 1,
 )
 
 /** Three favourites across two chapters, so section headers and group spacing show. */
@@ -182,7 +189,6 @@ private fun GlassPreviewContent(dark: Boolean, content: @Composable () -> Unit) 
 internal fun HomeGlassBody(
     book: DuaBook = sampleBook,
     duaOfTheDay: Dua = book.allDuas.first(),
-    initialQuery: String = "",
     initialScrollIndex: Int = 0,
 ) {
     HomeScreen(
@@ -200,7 +206,7 @@ internal fun HomeGlassBody(
         // The session row carries today's ticks, like the app.
         azkarChapter = azkarPreviewChapter,
         onOpenAzkar = {},
-        initialQuery = initialQuery,
+        onOpenSearch = {},
         initialScrollIndex = initialScrollIndex,
     )
 }
@@ -773,7 +779,7 @@ private fun HomeGlassScrolledDarkPreview() {
 @Preview(name = "Home – search results · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun HomeGlassSearchResultsLightPreview() {
-    GlassPreviewContent(dark = false) { HomeGlassBody(initialQuery = "አላህ") }
+    GlassPreviewContent(dark = false) { HomeGlassBody() }
 }
 
 @Preview(
@@ -787,13 +793,13 @@ private fun HomeGlassSearchResultsLightPreview() {
 )
 @Composable
 private fun HomeGlassSearchResultsDarkPreview() {
-    GlassPreviewContent(dark = true) { HomeGlassBody(initialQuery = "አላህ") }
+    GlassPreviewContent(dark = true) { HomeGlassBody() }
 }
 
 @Preview(name = "Home – no results · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 700)
 @Composable
 private fun HomeGlassNoResultsLightPreview() {
-    GlassPreviewContent(dark = false) { HomeGlassBody(initialQuery = "ቁርአን") }
+    GlassPreviewContent(dark = false) { HomeGlassBody() }
 }
 
 @Preview(
@@ -807,7 +813,7 @@ private fun HomeGlassNoResultsLightPreview() {
 )
 @Composable
 private fun HomeGlassNoResultsDarkPreview() {
-    GlassPreviewContent(dark = true) { HomeGlassBody(initialQuery = "ቁርአን") }
+    GlassPreviewContent(dark = true) { HomeGlassBody() }
 }
 
 @Preview(name = "Category – scrolled, frozen header · light", group = "glass-states", showBackground = true, widthDp = 400, heightDp = 900)
@@ -1006,4 +1012,88 @@ private fun AzkarGlassLightPreview() {
 @Composable
 private fun AzkarGlassDarkPreview() {
     GlassPreviewContent(dark = true) { AzkarGlassBody() }
+}
+
+// --- RTL --------------------------------------------------------------------
+// The chrome mirrors when the layout direction does: back chevrons, the header
+// actions, the resume panel, the bottom strip. Arabic itself is already Rtl at
+// the text level, so these previews check the *screen*, not the ayah.
+
+@Composable
+private fun Rtl(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        content()
+    }
+}
+
+@Composable
+internal fun HomeGlassRtlBody() = Rtl { HomeGlassBody() }
+
+@Composable
+internal fun ChapterGlassRtlBody() = Rtl { ChapterGlassBody() }
+
+@Composable
+internal fun SearchSheetGlassRtlBody() = Rtl { SearchSheetGlassBody() }
+
+@Preview(name = "Home – RTL", group = "glass-rtl", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun HomeGlassRtlPreview() {
+    GlassPreviewContent(dark = false) { HomeGlassRtlBody() }
+}
+
+@Preview(name = "Reader – RTL", group = "glass-rtl", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun ChapterGlassRtlPreview() {
+    GlassPreviewContent(dark = false) { ChapterGlassRtlBody() }
+}
+
+@Preview(name = "Search sheet – RTL", group = "glass-rtl", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun SearchSheetRtlPreview() {
+    GlassPreviewContent(dark = false) { SearchSheetGlassRtlBody() }
+}
+
+// --- Display settings sheet -------------------------------------------------
+
+@Composable
+internal fun DisplaySheetGlassBody(settings: AppSettings = sampleSettings) {
+    Box(Modifier.fillMaxSize()) {
+        DuaSheetFrame(
+            title = stringResource(R.string.display_settings),
+            onClose = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .align(Alignment.BottomCenter),
+        ) {
+            DisplaySheetBody(
+                settings = settings,
+                sample = sampleBook.allDuas.first(),
+                onArabicSize = {},
+                onAmharicSize = {},
+                onToggleTransliteration = {},
+                onToggleTranslation = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Display sheet – light", group = "glass-sheets", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun DisplaySheetGlassLightPreview() {
+    GlassPreviewContent(dark = false) { DisplaySheetGlassBody() }
+}
+
+@Preview(
+    name = "Display sheet – dark",
+    group = "glass-sheets",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    backgroundColor = 0xFF0B1310,
+)
+@Composable
+private fun DisplaySheetGlassDarkPreview() {
+    GlassPreviewContent(dark = true) { DisplaySheetGlassBody() }
 }

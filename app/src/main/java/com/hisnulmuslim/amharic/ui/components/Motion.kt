@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalInspectionMode
+import com.hisnulmuslim.amharic.ui.theme.LocalReducedMotion
 
 /**
  * Springy press feedback: the surface dips a little under the finger and
@@ -80,7 +81,7 @@ fun Modifier.entrance(
     durationMillis: Int = 420,
     distance: Float = 34f,
 ): Modifier {
-    if (LocalInspectionMode.current) return this
+    if (LocalInspectionMode.current || LocalReducedMotion.current) return this
     val animate = remember(key) { gate.claim(key) }
     val progress = remember(key) { Animatable(if (animate) 0f else 1f) }
     if (animate) {
@@ -112,7 +113,7 @@ fun Modifier.entrance(
     durationMillis: Int = 420,
     distance: Float = 34f,
 ): Modifier {
-    if (LocalInspectionMode.current) return this
+    if (LocalInspectionMode.current || LocalReducedMotion.current) return this
     val gate = rememberEntranceGate()
     return entrance(gate, Unit, delayMillis, durationMillis, distance)
 }

@@ -43,6 +43,9 @@ class AppSmokeTest {
         rule.onNodeWithText("ሂስኑል ሙስሊም").assertIsDisplayed()
         // The subtitle recurs (header, azkar card, category card), so take the first.
         rule.onAllNodesWithText("የዕለት ተዕለት ዱዓዎችና ዚክሮች")[0].assertIsDisplayed()
+        // The daily dua sits below the fold once a resume panel is present
+        // (the tour leaves reading progress behind), so scroll to it first.
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("የዕለቱ ዱዓ"))
         rule.onNodeWithText("የዕለቱ ዱዓ").assertIsDisplayed()
     }
 

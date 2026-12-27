@@ -472,8 +472,9 @@ private fun DailyDuaRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
+            // Says what the row is; the chapter title is already in the index.
             Text(
-                text = dua.chapterTitle,
+                text = stringResource(R.string.dua_of_the_day),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1,

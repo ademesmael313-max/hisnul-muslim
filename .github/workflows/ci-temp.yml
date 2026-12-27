@@ -1,33 +1,61 @@
-name: UI diag (temporary)
+name: CI temp
 
 on:
   push:
-    branches: [arena/4dc80060-hisnul-muslim]
+    branches: ["arena/4dc80060-hisnul-muslim"]
 
 permissions:
   contents: write
 
 jobs:
-  instrumented:
-    name: Diagnose emulator failures
+  record:
+    name: Record or log
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          ref: arena/4dc80060-hisnul-muslim
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - uses: gradle/actions/setup-gradle@v3
+      - name: Record
+        run: |
+          set +e
+          ./gradlew --no-daemon recordRoborazziDebug > ci-run.log 2>&1
+          echo "gradle exit=$?"
+          tail -c 60000 ci-run.log > ci-log.txt
+          grep -c "capture" ci-run.log || true
+          exit 0
+      - name: Commit
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add app/src/test/screenshots ci-log.txt
+          msg="chore: record UI baselines [skip ci]"
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "$msg" && git push origin HEAD:arena/4dc80060-hisnul-muslim
 
+  instrumented:
+    name: Instrumented digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/4dc80060-hisnul-muslim
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
       - name: Run instrumented smoke tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -38,19 +66,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash tools/ci_ui_test.sh
-
       - name: Write the failure digest
         if: always()
         run: |
           {
             echo "# instrumented test digest"
-            echo
             python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           files = sorted(glob.glob("app/build/outputs/androidTest-results/**/TEST-*.xml", recursive=True))
           print(f"result files: {len(files)}")
           if not files:
-              print("NO RESULT FILES — the run never reached the tests")
+              print("NO RESULT FILES - the run never reached the tests")
           for path in files:
               root = ET.parse(path).getroot()
               print(f"\n{path}: tests={root.get('tests')} failures={root.get('failures')} errors={root.get('errors')}")
@@ -64,15 +90,14 @@ jobs:
             for f in instrument-*.log; do
               [ -e "$f" ] || continue
               echo "### $f"
-              tail -150 "$f"
+              tail -60 "$f"
             done
           } > ui-diag.txt 2>&1
-
       - name: Commit the digest
         if: always()
         run: |
-          git config user.name "arena-bot"
-          git config user.email "arena-bot@users.noreply.github.com"
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
           git add -f ui-diag.txt
-          git commit -m "chore: ui diag [skip ci]" || true
-          git push origin HEAD:arena/4dc80060-hisnul-muslim
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "chore: instrumented digest [skip ci]" && git push origin HEAD:arena/4dc80060-hisnul-muslim
